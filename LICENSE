@@ -1,0 +1,200 @@
+딸깍 — 중계 · Flex · 캐시 한 번에 (SillyTavern 확장)
+Copyright (c) 2026 tincansimagine. All rights reserved.
+
+이 저작물의 저작권과 그 밖의 모든 권리는 저작자 tincansimagine에게 있습니다.
+이 문서가 분명하게 허락하지 않은 이용은 모두 금지됩니다.
+
+이 문서에서 "이 소프트웨어"는 이 저장소에 있는 소스 코드, 스타일, 화면 구성과 문구,
+설명서(README), 시험 자료, 그리고 지난 판과 앞으로 나올 모든 판을 말합니다.
+
+
+제1조 (허락하는 것)
+
+아래 조건을 모두 지키는 동안에만, 개인에게 비독점적이고 양도할 수 없으며
+언제든 거둘 수 있는 이용 허락을 줍니다.
+
+  1. 공식 저장소(https://github.com/tincansimagine/ST-ddalkkak)에서 직접 받아
+     자기 SillyTavern에 설치해 쓰는 것.
+  2. 설치 · 업데이트 · 자기 백업에 꼭 필요한 만큼만 복제하는 것.
+  3. 확장 화면이 제공하는 기능으로 설정을 바꿔 쓰는 것.
+  4. 사용 후기, 스크린샷, 사용법 안내를 쓰는 것.
+     단, 소스 코드나 프롬프트 전문을 옮겨 싣지 않고 공식 저장소 주소를 함께 적을 것.
+  5. 버그 신고와 기능 제안.
+
+
+제2조 (금지하는 것)
+
+다음은 제3조의 허락을 받은 경우를 빼고, 목적, 대가, 범위, 분량과 관계없이 금지됩니다.
+
+  1. 수정, 개작, 번역, 편집, 그 밖에 이 소프트웨어를 바탕으로 한 2차적저작물 작성.
+     일부만 쓰는 것과 이름이나 모양을 바꾸는 것도 포함합니다.
+  2. 배포, 재업로드, 미러링, 공유, 전송, 공중송신.
+     원본이든 수정본이든, 유료든 무료든, 전체든 일부든 마찬가지입니다.
+  3. 다른 확장, 프로그램, 묶음(모드팩, 설치 꾸러미, 프리셋 묶음 등)에 넣거나 함께 배포하는 것.
+  4. 판매, 대여, 재허락(서브라이선스), 상업적 이용, 유료 서비스나 호스팅에 쓰는 것.
+  5. 소스 코드, 프롬프트, 화면 구성, 문구, 시험 자료를 옮기거나, 그것을 보고 본떠서
+     다른 확장이나 프로그램, 기능을 만드는 것("참고"라는 이름으로 하는 것도 포함합니다).
+  6. 인공지능 모델의 학습, 미세조정, 평가 자료로 쓰거나 그런 목적으로 모으고 가공하는 것.
+  7. 저작권 표시, 이 라이선스, 저작자 이름을 지우거나 가리거나 바꾸는 것.
+  8. 위의 금지를 피하려고 남에게 시키거나 돕는 것.
+
+
+제3조 (kkangtong.xyz 안에서, 미리 허락을 받은 경우)
+
+이 소프트웨어는 저작자가 오랜 시간을 들여 만든 자료입니다. 그래서 참고해 쓰는 길은
+https://kkangtong.xyz 안에서만, 그리고 미리 허락을 받은 경우에만 열어 둡니다.
+
+  1. kkangtong.xyz 안에서 공개 · 배포하는 것에 한해, 이 소프트웨어를 참고하거나
+     고치거나 일부를 떼어 쓰려는 사람은 그 기능이나 결과물을 배포하기 전에
+     kkangtong.xyz 에서 저작자에게 무엇을 어떻게 쓸지 알리고 허락을 받아야 합니다.
+     허락을 받으면 그 허락이 정한 범위에서 제2조가 금지한 이용을 할 수 있습니다.
+  2. 먼저 배포하고 나중에 알리는 것은 허락이 아닙니다. 허락은 배포보다 앞서야 합니다.
+  3. 허락은 저작자가 분명하게 답한 경우에만 성립합니다. 요청을 보낸 것만으로는
+     허락이 아닙니다.
+  4. kkangtong.xyz 밖(다른 사이트, 커뮤니티, 저장소, 메신저, 파일 공유 등)에서는
+     허락의 길이 없습니다. 수정, 재배포, 일부 떼어 쓰기, 참고해 만든 것의 배포를
+     포함해 제2조가 금지한 이용은 모두 금지됩니다. kkangtong.xyz 에서 허락받아 만든
+     것을 밖으로 옮겨 배포하는 것도 마찬가지입니다.
+  5. 허락을 받았더라도 다음은 안 됩니다.
+     가. 원본을 그대로 또는 거의 그대로 옮긴 것을 배포하는 것.
+         이름, 모양, 문구만 바꾼 것도 여기에 들어갑니다.
+     나. 저작권 표시, 원저작자 이름(tincansimagine), 공식 저장소 주소를 지우는 것.
+
+
+제4조 (GitHub에서 보기와 포크)
+
+이 저장소는 GitHub에 공개되어 있으므로, GitHub 이용약관이 정한 범위에서는 GitHub 안에서
+보고 포크할 수 있습니다. 포크는 그 밖의 권리를 주지 않습니다. 제3조의 허락 없이 포크한
+저장소에서 고치는 것, 그것을 배포하거나 설치 주소로 퍼뜨리는 것은 제2조에 따라 금지됩니다.
+
+
+제5조 (기여)
+
+이슈, 풀 리퀘스트, 댓글 등으로 보낸 코드, 글, 아이디어(이하 "기여물")에 대해, 기여자는
+저작자에게 기여물을 이용 · 수정 · 배포 · 재허락할 수 있는 영구적이고 전 세계적이며
+무상이고 취소할 수 없는 권리를 줍니다. 기여자는 기여물이 자기 것이거나 그렇게 줄 권리가
+있음을 보증합니다. 기여했다고 해서 이 소프트웨어에 대한 권리가 생기지는 않습니다.
+
+
+제6조 (허락의 끝)
+
+이 라이선스를 어기면 이용 허락은 통지 없이 바로 끝나고, 가진 사본을 모두 지워야 합니다.
+저작자는 앞으로 나올 판의 조건을 바꿀 수 있습니다.
+
+
+제7조 (보증 없음, 책임 제한)
+
+이 소프트웨어는 "있는 그대로" 제공됩니다. 저작자는 상품성, 특정 목적 적합성, 권리 비침해를
+포함한 어떤 보증도 하지 않으며, 법이 허용하는 한 이 소프트웨어를 써서 생긴 어떤 손해
+(채팅이나 데이터 손실 포함)에도 책임지지 않습니다.
+
+
+제8조 (권리 행사)
+
+이 라이선스를 벗어난 이용은 저작권 침해입니다. 저작자는 게시 중단 요청(대한민국 저작권법
+제103조, 미국 DMCA 등), 침해의 정지 · 예방 청구, 손해배상 청구, 형사 고소를 포함해
+법이 허락하는 모든 조치를 할 수 있습니다.
+
+
+제9조 (준거법, 언어)
+
+이 라이선스는 대한민국 법을 따릅니다. 한국어 본문이 기준이며 아래 영어 번역은 참고용입니다.
+일부 조항이 무효가 되더라도 나머지 조항은 효력을 가집니다.
+
+허락 요청 · 문의: https://kkangtong.xyz
+
+
+──────────────────────────────────────────────────────────────────────────────
+
+English translation (for reference only — the Korean text above governs)
+
+Ddalkkak — relay, Flex and prompt-cache helper (SillyTavern extension)
+Copyright (c) 2026 tincansimagine. All rights reserved.
+
+All copyright and other rights in this work belong to the author, tincansimagine.
+Any use not expressly permitted by this document is prohibited.
+
+"The Software" means the source code, styles, interface layout and wording, documentation (README), test material in this repository, and every past and future version.
+
+1. Permitted use
+   While you comply with every condition below, you receive a personal, non-exclusive,
+   non-transferable, revocable permission to:
+   (1) download the Software directly from the official repository
+       (https://github.com/tincansimagine/ST-ddalkkak) and install it in your own SillyTavern;
+   (2) make only the copies strictly needed to install, update and back up your own installation;
+   (3) change settings through the features the extension's interface provides;
+   (4) write reviews, screenshots and usage guides, without reproducing source code or full
+       prompts, and with a link to the official repository;
+   (5) report bugs and suggest features.
+
+2. Prohibited use (except with permission under section 3; regardless of purpose, payment, scope or amount)
+   (1) modifying, adapting, translating, editing, or creating derivative works of the Software,
+       including partial use and renaming or reskinning;
+   (2) distributing, re-uploading, mirroring, sharing, transmitting or making it available to the
+       public, whether original or modified, paid or free, whole or in part;
+   (3) including it in, or distributing it with, other extensions, programs or bundles
+       (mod packs, installers, preset bundles, etc.);
+   (4) selling, renting, sublicensing, commercial use, or use in paid services or hosting;
+   (5) copying its source code, prompts, interface layout, wording or test material, or
+       imitating them, to build another extension, program or feature (including when this is
+       described as "reference");
+   (6) using it to train, fine-tune or evaluate artificial-intelligence models, or collecting or
+       processing it for that purpose;
+   (7) removing, obscuring or altering copyright notices, this license, or the author's name;
+   (8) having or helping others do any of the above to get around these restrictions.
+
+3. Within kkangtong.xyz, with prior permission
+   The Software is the result of long work by the author. Using it as a reference is therefore
+   possible only within https://kkangtong.xyz, and only with permission obtained in advance.
+   (1) Only for things published or distributed within kkangtong.xyz: anyone who wants to
+       reference, modify or use parts of the Software must, before releasing that feature or
+       result, tell the author at kkangtong.xyz what will be used and how, and obtain
+       permission. With permission, the uses prohibited in section 2 are allowed within the
+       scope that permission sets.
+   (2) Releasing first and telling the author afterwards is not permission. Permission must
+       come before release.
+   (3) Permission exists only when the author has clearly said so. Sending a request is not
+       permission.
+   (4) Outside kkangtong.xyz (other sites, communities, repositories, messengers, file sharing,
+       etc.) no permission is available. Every use prohibited in section 2 remains prohibited,
+       including modification, redistribution, partial use, and distributing anything made by
+       referencing the Software. This also applies to taking something made with permission
+       on kkangtong.xyz and distributing it elsewhere.
+   (5) Even with permission, you may not:
+       (a) distribute the original as is or nearly as is, including copies that only change
+           the name, look or wording;
+       (b) remove the copyright notice, the original author's name (tincansimagine), or the
+           address of the official repository.
+
+4. Viewing and forking on GitHub
+   Because the repository is public on GitHub, you may view and fork it within GitHub to the
+   extent the GitHub Terms of Service provide. A fork grants no further rights: without
+   permission under section 3, modifying the Software in a fork, or distributing a fork or
+   spreading it as an install address, is prohibited under section 2.
+
+5. Contributions
+   For any code, text or ideas you submit through issues, pull requests, comments or otherwise,
+   you grant the author a perpetual, worldwide, royalty-free, irrevocable right to use, modify,
+   distribute and sublicense them, and you warrant that you own them or have the right to grant
+   this. Contributing gives you no rights in the Software.
+
+6. Termination
+   Any breach ends your permission immediately without notice, and you must delete all copies.
+   The author may change the terms for future versions.
+
+7. No warranty; limitation of liability
+   The Software is provided "as is", without warranty of any kind, including merchantability,
+   fitness for a particular purpose and non-infringement. To the extent permitted by law, the
+   author is not liable for any damage arising from its use, including loss of chats or data.
+
+8. Enforcement
+   Any use outside this license is copyright infringement. The author may take any action the
+   law allows, including takedown notices (Article 103 of the Korean Copyright Act, the US DMCA,
+   etc.), injunctions, claims for damages and criminal complaints.
+
+9. Governing law and language
+   This license is governed by the laws of the Republic of Korea. The Korean text governs; this
+   English translation is for reference. If any provision is held invalid, the rest remains in
+   effect.
+
+Permission requests and inquiries: https://kkangtong.xyz

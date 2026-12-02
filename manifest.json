@@ -1,0 +1,12 @@
+{
+    "display_name": "딸깍 — 중계 · Flex · 캐시 한 번에",
+    "loading_order": 9999,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "tincansimagine",
+    "version": "0.1.0",
+    "homePage": "https://github.com/tincansimagine/ST-ddalkkak",
+    "generate_interceptor": "ddkRelocate"
+}
