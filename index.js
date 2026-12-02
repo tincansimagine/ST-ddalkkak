@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.11';
+const VERSION = '0.1.12';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -239,7 +239,7 @@ const VERDICT = {
     first: ['첫 요청', '', '이 대화에서 처음 보낸 요청이라 맞을 캐시가 없었어요. 다음 턴부터 맞아요.'],
     short: ['너무 짧음', '', '입력이 캐시가 잡히는 최소 길이보다 짧아요. 대화가 쌓이면 맞기 시작해요.'],
     both: ['깨짐 + 구글 누락', 'bad', '프롬프트 뒤쪽이 달라진 것도 있지만, 그대로였던 앞부분조차 캐시가 안 잡혔어요. 뒤쪽은 「캐시 진단」에서 보고 고칠 수 있고, 앞부분이 안 잡힌 건 구글 쪽 일이에요. 직접 시험해 보니 버텍스의 카본은 요청에 성인 수위 묘사가 들어 있으면 그 요청 전체를 캐시에 안 태웠어요(같은 글에서 수위 대목만 빼면 잡혔어요). 프롬프트 순서로는 고칠 수 없는 몫이에요.'],
-    hop: ['지역이 바뀜', 'warn', '중계가 이번 답을 지난번과 다른 지역에서 내보냈어요. 구글 캐시는 나간 곳마다 따로 잡혀서 빗나간 거예요. 구글이 429(한도)로 막아서 중계가 다른 지역으로 넘긴 경우에 생겨요. 프롬프트로는 고칠 수 없고, 중계를 최신으로 다시 배포하면 먼저 같은 지역에서 버텨요.'],
+    hop: ['지역이 바뀜', 'warn', '중계가 이번 답을 지난번과 다른 지역에서 내보냈어요. 구글 캐시는 나간 곳마다 따로 잡혀서 빗나간 거예요. 구글이 429(한도)로 막아서 중계가 다른 지역으로 넘긴 경우에 생겨요. 프롬프트로는 고칠 수 없어요.'],
     prompt: ['깨짐', 'bad', '프롬프트 앞부분이 지난번과 달라져서 캐시가 안 맞았어요. 고칠 수 있어요.'],
     cold: ['식음', 'warn', '프롬프트는 그대로였는데, 오래 쉬어서 캐시가 식었어요. 5분 안에 이어 쓰면 맞아요.'],
     server: ['구글 쪽 누락', 'warn', '프롬프트도 그대로고 금방 이어 썼는데 캐시가 안 맞았어요. 구글 쪽 일이에요. 직접 시험해 보니 버텍스의 카본은 요청에 성인 수위 묘사가 들어 있으면 그 요청 전체를 캐시에 안 태웠어요(같은 글에서 수위 대목만 빼면 잡혔어요). 그런 대화라면 프롬프트를 아무리 맞춰도 0% 로 나와요.'],
@@ -821,7 +821,7 @@ function refreshConn() {
         checkHealth(base);
         const h = HEALTH.url === base ? HEALTH.data : undefined;
         const what = h ? '중계로 보내고 있어요' : '사용자 정의 주소로 보내고 있어요';
-        const relay = h === undefined ? '중계인지 확인하는 중…' : h ? `<b class="ddk-ok">딸깍 중계예요.</b>${'googleKeys' in h ? ` Vertex 키 ${num(h.googleKeys)}개` : ''}${'studioKeys' in h && h.studioKeys ? ` · AI Studio 키 ${num(h.studioKeys)}개` : ''}${h.colo ? ` · 지역 ${esc(h.colo)}` : ''}${h.key === false ? ' · <span class="ddk-bad">RELAY_KEY 없음</span>' : ''}${!(h.rev >= 3) ? '</p><p class="ddk-hint"><b class="ddk-bad">옛 판 중계예요.</b> 캐시로 읽힌 토큰 수를 알려 주지 않아서, 캐시가 맞아도 <b>늘 0% 로 보여요</b>(다른 계산기에서도요). 중계를 최신 코드로 <b>다시 배포</b>해 줘요.' : !(h.rev >= 4) ? '</p><p class="ddk-hint"><b class="ddk-bad">중계를 다시 배포해 줘요.</b> 이 판은 구글이 429 로 막으면 바로 다른 지역으로 넘겨서 <b>캐시가 빗나가요</b>. 최신 판은 먼저 같은 지역에서 버텨요.' : ''}` : '중계 상태(/health)는 못 읽었어요. 일반 OpenAI 호환 주소여도 추론 강도 · 캐시 진단은 그대로 써요.';
+        const relay = h === undefined ? '중계인지 확인하는 중…' : h ? `<b class="ddk-ok">딸깍 중계예요.</b>${'googleKeys' in h ? ` Vertex 키 ${num(h.googleKeys)}개` : ''}${'studioKeys' in h && h.studioKeys ? ` · AI Studio 키 ${num(h.studioKeys)}개` : ''}${h.colo ? ` · 지역 ${esc(h.colo)}` : ''}${h.key === false ? ' · <span class="ddk-bad">RELAY_KEY 없음</span>' : ''}${!(h.rev >= 3) ? '</p><p class="ddk-hint"><b class="ddk-bad">옛 판 중계예요.</b> 캐시로 읽힌 토큰 수를 알려 주지 않아서, 캐시가 맞아도 <b>늘 0% 로 보여요</b>(다른 계산기에서도요). 중계를 최신 코드로 <b>다시 배포</b>해 줘요.' : ''}` : '중계 상태(/health)는 못 읽었어요. 일반 OpenAI 호환 주소여도 추론 강도 · 캐시 진단은 그대로 써요.';
         html = `<div class="ddk-item ${online ? 'ok' : 'warn'}"><div class="ddk-item-h">${tag}<b>${what}</b></div><p class="ddk-hint" style="word-break:break-all !important">${esc(url)}${o.custom_model ? ` · 모델 ${esc(o.custom_model)}` : ''}</p><p class="ddk-hint">${relay}</p></div>`;
     } else if (cc) {
         html = `<div class="ddk-item"><div class="ddk-item-h">${tag}<b>${esc(o.chat_completion_source || '다른')} 연결로 보내고 있어요</b></div><p class="ddk-hint">이대로 써도 돼요. 한 번에 맞추기 · 캐시 진단 · 추론 강도는 그대로 돼요.</p></div>`;
