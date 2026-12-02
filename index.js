@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.6';
+const VERSION = '0.1.7';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -166,6 +166,9 @@ function noteRequest(body, stack) {
     return rec;
 }
 
+// 글자 수 → 토큰 수 어림. 방금 답이 알려 준 실제 입력 토큰 수로 비율을 맞춘다 (없으면 한글 기준 어림값)
+function tokRatio() { const r = [...S.mains].reverse().find(x => x.usage?.prompt && x.chars > 500); return r ? Math.min(4, Math.max(0.2, r.usage.prompt / r.chars)) : 1.2; }
+function tok(chars) { return `약 ${num(Math.round((Number(chars) || 0) * tokRatio()))}토큰`; }
 function lastNum(text, re) { let m, v = null; re.lastIndex = 0; while ((m = re.exec(text))) v = Number(m[1]); return v; }
 function noteUsage(rec, text) {
     const cached = lastNum(text, /"cached_tokens"\s*:\s*(\d+)/g) ?? lastNum(text, /"cachedContentTokenCount"\s*:\s*(\d+)/g);
@@ -232,7 +235,7 @@ const VERDICT = {
     ok: ['맞음', 'ok', '캐시가 맞았어요.'],
     first: ['첫 요청', '', '이 대화에서 처음 보낸 요청이라 맞을 캐시가 없었어요. 다음 턴부터 맞아요.'],
     short: ['너무 짧음', '', '입력이 캐시가 잡히는 최소 길이보다 짧아요. 대화가 쌓이면 맞기 시작해요.'],
-    both: ['깨짐 + 구글 누락', 'bad', '프롬프트 뒤쪽이 달라진 것도 있지만, 그대로였던 앞부분조차 캐시가 안 잡혔어요. 뒤쪽은 「캐시 진단」에서 보고 고칠 수 있고, 앞부분이 안 잡힌 건 구글 쪽 일이에요 — 버텍스 global 위치에서 암시적 캐시가 잘 안 잡힌다는 보고가 있어요. 중계의 VERTEX_LOCATION 을 us-central1 같은 지역으로 바꿔 보는 길이 있어요(확인된 해결책은 아니에요).'],
+    both: ['깨짐 + 구글 누락', 'bad', '프롬프트 뒤쪽이 달라진 것도 있지만, 그대로였던 앞부분조차 캐시가 안 잡혔어요. 뒤쪽은 「캐시 진단」에서 보고 고칠 수 있고, 앞부분이 안 잡힌 건 구글 쪽 일이에요 — 버텍스 global 위치에서 암시적 캐시가 잘 안 잡힌다는 보고가 있어요. 프롬프트로는 고칠 수 없는 몫이에요.'],
     prompt: ['깨짐', 'bad', '프롬프트 앞부분이 지난번과 달라져서 캐시가 안 맞았어요. 고칠 수 있어요.'],
     cold: ['식음', 'warn', '프롬프트는 그대로였는데, 오래 쉬어서 캐시가 식었어요. 5분 안에 이어 쓰면 맞아요.'],
     server: ['구글 쪽 누락', 'warn', '프롬프트도 그대로고 금방 이어 썼는데 캐시가 안 맞았어요. 구글 쪽에서 가끔 생기는 일이라 고칠 것이 없어요.'],
@@ -437,7 +440,7 @@ function collectFixes() {
         if (/^(memoria_|1_memory$|2_floating_prompt$|QUIET_PROMPT$|PERSONA_DESCRIPTION$|DEPTH_PROMPT)/.test(k) || k in settings().relocate || seen.has(`ext:${k}`)) continue;
         if ([...seen].some(x => x.startsWith('ext:') && x.slice(4).split('+').includes(k))) continue;
         seen.add(`ext:${k}`);
-        fixes.push({ id: `reloc:${k}`, kind: 'relocate', keys: [k], safe: false, taste: 'little', title: `「${extName(k)}」을(를) 대화 끝 쪽(깊이 1)으로 옮겨 보내기`, problem: `프롬프트 앞쪽(대화 기록보다 앞)에 ${num(String(v.value).length)}자를 넣어요. 턴마다 바뀌는지는 아직 못 봤어요. 요약 · 기억 · 트래커 확장이면 바뀔 가능성이 커요.`, effect: '그 확장의 설정은 그대로 두고, 보낼 때만 자리를 옮겨요. 안 바뀌는 내용이면 옮길 필요가 없어요.' });
+        fixes.push({ id: `reloc:${k}`, kind: 'relocate', keys: [k], safe: false, taste: 'little', title: `「${extName(k)}」을(를) 대화 끝 쪽(깊이 1)으로 옮겨 보내기`, problem: `프롬프트 앞쪽(대화 기록보다 앞)에 ${tok(String(v.value).length)}을 넣어요. 턴마다 바뀌는지는 아직 못 봤어요. 요약 · 기억 · 트래커 확장이면 바뀔 가능성이 커요.`, effect: '그 확장의 설정은 그대로 두고, 보낼 때만 자리를 옮겨요. 안 바뀌는 내용이면 옮길 필요가 없어요.' });
     }
     // 2-2) 컨텍스트가 꽉 차서 매 턴 맨 앞 메시지가 잘려 나가는 경우 — 한꺼번에 숨겨 두면 그동안은 앞이 안 바뀐다
     if (S.diff?.slide) {
@@ -450,7 +453,7 @@ function collectFixes() {
     }
     // 2-3) 옛 메시지 속 주석 · 생각 찌꺼기
     const lastMain = S.mains[S.mains.length - 1];
-    if (!settings().diet && lastMain && lastMain.junk >= 400) fixes.push({ id: 'diet', kind: 'diet', safe: false, taste: 'little', title: '옛 메시지의 주석 · 생각 찌꺼기 빼고 보내기', problem: `대화 기록 속 캐릭터 답에 <!-- 주석 --> · <think> 조각이 ${num(lastMain.junk)}자(보낸 글의 ${pct(lastMain.junk / Math.max(1, lastMain.chars))}) 있어요.`, effect: '채팅 원본은 그대로 두고 보낼 때만 빼요. 대화 기록 속 캐릭터 답에서만 빼고, 프리셋 항목 · 예시 대화 · 내 말은 안 건드려요. 처음 한 번은 옛 메시지가 다 바뀌어서 캐시가 새로 잡혀요.' });
+    if (!settings().diet && lastMain && lastMain.junk >= 400) fixes.push({ id: 'diet', kind: 'diet', safe: false, taste: 'little', title: '옛 메시지의 주석 · 생각 찌꺼기 빼고 보내기', problem: `대화 기록 속 캐릭터 답에 <!-- 주석 --> · <think> 조각이 ${tok(lastMain.junk)}(보낸 글의 ${pct(lastMain.junk / Math.max(1, lastMain.chars))}) 있어요.`, effect: '채팅 원본은 그대로 두고 보낼 때만 빼요. 대화 기록 속 캐릭터 답에서만 빼고, 프리셋 항목 · 예시 대화 · 내 말은 안 건드려요. 처음 한 번은 옛 메시지가 다 바뀌어서 캐시가 새로 잡혀요.' });
     // 2-4) 응답에 토큰 사용량이 없을 때
     const mainsSeen = S.mains.filter(r2 => r2.stream);
     if (isCustom() && mainsSeen.length >= 2 && mainsSeen.every(r2 => !r2.usage?.prompt) && !/stream_options/.test(String(oai().custom_include_body || '').replace(/\r\n?/g, '\n'))) fixes.push({ id: 'usage', kind: 'usage', safe: false, taste: 'none', title: '토큰 사용량 받기 (stream_options)', problem: '이 연결은 스트리밍 응답에 토큰 사용량을 안 실어 보내서, 실제 캐시 적중을 볼 수 없어요.', effect: '추가 본문에 stream_options 한 줄을 넣어요. 답은 그대로예요. 이 줄을 모르는 연결이면 400 이 날 수 있고, 그러면 되돌리면 돼요.' });
@@ -1024,7 +1027,7 @@ function changedHtml(list, total) {
     return list.map(c => {
         const deep = c.where === 'inchat' && (c.depth ?? 0) >= 4;
         const note = c.where === 'before' ? `<p class="ddk-hint ddk-bad">이 자리부터 뒤는 전부 캐시에서 빠져요.${c.tag.ext ? ' 이 확장의 설정에서 주입 위치를 「채팅 내(In-chat)」로 바꾸거나, 아래 「고칠 것」에서 옮겨 보내기를 골라요.' : ''}</p>` : deep ? `<p class="ddk-hint ddk-warn">이 뒤에 항목이 ${c.depth}개 있어요(마지막 답 · 내 입력 · 대화 뒤에 붙는 프리셋 항목까지 센 수예요 — 확장에 적은 깊이와는 달라요). 그것들은 매번 다시 계산돼요.</p>` : '';
-        return `<div class="ddk-item ${c.where === 'before' ? 'bad' : deep ? 'warn' : ''}"><div class="ddk-item-h">${whereTag(c)}<b>${esc(c.label)}</b><small>프롬프트의 ${pct(c.off / Math.max(1, total))} 지점 · ${num(c.len)}자${c.isNew ? ' · 새로 생김' : ''}${c.gone ? ' · 사라짐' : ''}</small></div>${snipHtml(c.snip)}${note}</div>`;
+        return `<div class="ddk-item ${c.where === 'before' ? 'bad' : deep ? 'warn' : ''}"><div class="ddk-item-h">${whereTag(c)}<b>${esc(c.label)}</b><small>프롬프트의 ${pct(c.off / Math.max(1, total))} 지점 · ${tok(c.len)}${c.isNew ? ' · 새로 생김' : ''}${c.gone ? ' · 사라짐' : ''}</small></div>${snipHtml(c.snip)}${note}</div>`;
     }).join('');
 }
 
@@ -1067,7 +1070,7 @@ function render() {
     // 살펴보기
     if (S.instant) {
         const m = S.instant.cmp;
-        html.push(`<div class="ddk-h">지금 살펴본 것 <small>보내지 않고 두 번 조립 · ${num(S.instant.snap.chars)}자 · 메시지 ${S.instant.snap.ser.length}개</small></div>`);
+        html.push(`<div class="ddk-h">지금 살펴본 것 <small>보내지 않고 두 번 조립 · ${tok(S.instant.snap.chars)} · 메시지 ${S.instant.snap.ser.length}개</small></div>`);
         html.push(m.changed.length ? `<p class="ddk-hint ddk-warn">아무것도 안 했는데 조립할 때마다 달라지는 값이 ${m.changed.length}곳 있어요. (랜덤 · 시각 매크로)</p>${changedHtml(m.changed, m.total)}` : '<div class="ddk-item ok">두 번 조립해도 글자 하나 안 달라요. 랜덤 · 시각 매크로는 없어요.</div>');
     }
     const preset = scanPreset();
@@ -1080,13 +1083,13 @@ function render() {
 
     // 주입 목록
     const ep = Object.entries(c.extensionPrompts || {}).filter(([, v]) => String(v?.value || '').trim());
-    if (ep.length) html.push('<div class="ddk-h">확장 · 기능이 프롬프트에 넣는 것</div>', ep.map(([k, v]) => `<div class="ddk-item"><div class="ddk-item-h"><span class="ddk-tag">${Number(v.position) === 1 ? `대화 속 깊이 ${v.depth ?? 0}` : Number(v.position) === 2 ? '메인 프롬프트 앞' : Number(v.position) === 0 ? '메인 프롬프트 뒤' : '안 넣음'}</span><b>${esc(extName(k))}</b><small>${num(String(v.value).length)}자${k in settings().relocate ? ' · 보낼 때 대화 끝 쪽으로 옮기는 중' : ''}</small></div></div>`).join(''));
+    if (ep.length) html.push('<div class="ddk-h">확장 · 기능이 프롬프트에 넣는 것</div>', ep.map(([k, v]) => `<div class="ddk-item"><div class="ddk-item-h"><span class="ddk-tag">${Number(v.position) === 1 ? `대화 속 깊이 ${v.depth ?? 0}` : Number(v.position) === 2 ? '메인 프롬프트 앞' : Number(v.position) === 0 ? '메인 프롬프트 뒤' : '안 넣음'}</span><b>${esc(extName(k))}</b><small>${tok(String(v.value).length)}${k in settings().relocate ? ' · 보낼 때 대화 끝 쪽으로 옮기는 중' : ''}</small></div></div>`).join(''));
 
     // 딴 요청
     if (S.aux.length) {
         const by = new Map();
         for (const r of S.aux) { const g = by.get(r.origin) || { n: 0, chars: 0, shared: 0, models: new Set() }; g.n++; g.chars += r.chars; g.shared += (r.shared || 0); if (r.model) g.models.add(r.model); by.set(r.origin, g); }
-        html.push('<div class="ddk-h">본 답변 말고 따로 나간 요청</div>', [...by].map(([o, g]) => `<div class="ddk-item"><div class="ddk-item-h"><b>${esc(o)}</b><small>${g.n}번 · 평균 ${num(Math.round(g.chars / g.n))}자${g.models.size ? ` · ${esc([...g.models].join(', '))}` : ''}</small></div><p class="ddk-hint">${g.shared / g.n > 0.5 ? `본 답변과 앞부분이 ${pct(g.shared / g.n)} 겹쳐서 캐시를 같이 써요.` : '본 답변과 앞부분이 달라서 캐시를 따로 써요.'}${S.mains.length && g.models.has(S.mains[S.mains.length - 1].model) && g.shared / g.n <= 0.5 ? ' <b class="ddk-warn">본 답변과 같은 모델로 나가고 있어요.</b> 번역 · 요약 · 삽화 지시는 그 확장 설정에서 싼 모델로 바꿔도 돼요.' : ''}</p></div>`).join(''));
+        html.push('<div class="ddk-h">본 답변 말고 따로 나간 요청</div>', [...by].map(([o, g]) => `<div class="ddk-item"><div class="ddk-item-h"><b>${esc(o)}</b><small>${g.n}번 · 평균 ${tok(g.chars / g.n)}${g.models.size ? ` · ${esc([...g.models].join(', '))}` : ''}</small></div><p class="ddk-hint">${g.shared / g.n > 0.5 ? `본 답변과 앞부분이 ${pct(g.shared / g.n)} 겹쳐서 캐시를 같이 써요.` : '본 답변과 앞부분이 달라서 캐시를 따로 써요.'}${S.mains.length && g.models.has(S.mains[S.mains.length - 1].model) && g.shared / g.n <= 0.5 ? ' <b class="ddk-warn">본 답변과 같은 모델로 나가고 있어요.</b> 번역 · 요약 · 삽화 지시는 그 확장 설정에서 싼 모델로 바꿔도 돼요.' : ''}</p></div>`).join(''));
     }
 
     // 고칠 것
