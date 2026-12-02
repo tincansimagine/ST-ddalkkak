@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.8';
+const VERSION = '0.1.9';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -181,6 +181,7 @@ function noteUsage(rec, text) {
     let tier = ''; { const all = [...text.matchAll(/"service_tier"\s*:\s*"(\w+)"/g)]; if (all.length) tier = all[all.length - 1][1]; }
     if (!tier) { const tt = [...text.matchAll(/"trafficType"\s*:\s*"(\w+)"/g)].pop()?.[1] || ''; tier = /FLEX/.test(tt) ? 'flex' : /PRIORITY/.test(tt) ? 'priority' : tt ? 'standard' : ''; }
     const paid = (() => { const at = text.lastIndexOf('"usage"'); if (at < 0) return null; const m = [...text.slice(at).matchAll(/"cost"\s*:\s*([0-9]+(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?)/g)].pop(); return m ? Number(m[1]) : null; })();
+    { const rg = [...text.matchAll(/"relay_region"\s*:\s*"(\w+)"/g)].pop()?.[1]; if (rg) rec.region = rg; }
     if (prompt != null) rec.usage = { prompt, cached: read ?? cached ?? null, out: out ?? null, think: think ?? null, tier, paid };
     else if (tier) rec.usage = { prompt: null, cached: null, out: null, think: null, tier };
     // Flex 로 보냈는데 다른 티어로 나갔다고 알려 온 경우 — 정가로 매겨졌을 수 있다
@@ -221,6 +222,8 @@ function judgeCache(rec) {
     else if (rec.expectShare < 0.6) v = rec.expectShare >= 0.3 && real < 0.1 && (!floor || u.prompt * rec.expectShare >= floor) ? 'both' : 'prompt';
     else if (rec.prevDone && rec.t - rec.prevDone >= COOL_MIN * 60000) v = 'cold';
     else v = 'server';
+    // 중계가 지난번과 다른 지역에서 내보냈으면 캐시는 그 지역 것이 아니라서 빗나간다
+    if (v !== 'ok' && v !== 'first' && v !== 'short' && rec.region) { const prev = [...S.mains].reverse().find(x => x !== rec && x.chatId === rec.chatId && x.region); if (prev && prev.region !== rec.region) { v = 'hop'; rec.hopFrom = prev.region; } }
     rec.verdict = v;
     // 안 맞아서 더 낸 값 (맞았어야 할 만큼에서 실제 맞은 만큼을 뺀 토큰 × (입력 값 − 캐시 값))
     const p = priceFor(rec.model);
@@ -236,6 +239,7 @@ const VERDICT = {
     first: ['첫 요청', '', '이 대화에서 처음 보낸 요청이라 맞을 캐시가 없었어요. 다음 턴부터 맞아요.'],
     short: ['너무 짧음', '', '입력이 캐시가 잡히는 최소 길이보다 짧아요. 대화가 쌓이면 맞기 시작해요.'],
     both: ['깨짐 + 구글 누락', 'bad', '프롬프트 뒤쪽이 달라진 것도 있지만, 그대로였던 앞부분조차 캐시가 안 잡혔어요. 뒤쪽은 「캐시 진단」에서 보고 고칠 수 있고, 앞부분이 안 잡힌 건 구글 쪽 일이에요 — 버텍스 global 위치에서 암시적 캐시가 잘 안 잡힌다는 보고가 있어요. 프롬프트로는 고칠 수 없는 몫이에요.'],
+    hop: ['지역이 바뀜', 'warn', '중계가 이번 답을 지난번과 다른 지역에서 내보냈어요. 구글 캐시는 나간 곳마다 따로 잡혀서 빗나간 거예요. 구글이 429(한도)로 막아서 중계가 다른 지역으로 넘긴 경우에 생겨요. 프롬프트로는 고칠 수 없고, 중계를 최신으로 다시 배포하면 먼저 같은 지역에서 버텨요.'],
     prompt: ['깨짐', 'bad', '프롬프트 앞부분이 지난번과 달라져서 캐시가 안 맞았어요. 고칠 수 있어요.'],
     cold: ['식음', 'warn', '프롬프트는 그대로였는데, 오래 쉬어서 캐시가 식었어요. 5분 안에 이어 쓰면 맞아요.'],
     server: ['구글 쪽 누락', 'warn', '프롬프트도 그대로고 금방 이어 썼는데 캐시가 안 맞았어요. 구글 쪽에서 가끔 생기는 일이라 고칠 것이 없어요.'],
@@ -817,7 +821,7 @@ function refreshConn() {
         checkHealth(base);
         const h = HEALTH.url === base ? HEALTH.data : undefined;
         const what = h ? '중계로 보내고 있어요' : '사용자 정의 주소로 보내고 있어요';
-        const relay = h === undefined ? '중계인지 확인하는 중…' : h ? `<b class="ddk-ok">딸깍 중계예요.</b>${'googleKeys' in h ? ` Vertex 키 ${num(h.googleKeys)}개` : ''}${'studioKeys' in h && h.studioKeys ? ` · AI Studio 키 ${num(h.studioKeys)}개` : ''}${h.colo ? ` · 지역 ${esc(h.colo)}` : ''}${h.key === false ? ' · <span class="ddk-bad">RELAY_KEY 없음</span>' : ''}${!(h.rev >= 3) ? '</p><p class="ddk-hint"><b class="ddk-bad">옛 판 중계예요.</b> 캐시로 읽힌 토큰 수를 알려 주지 않아서, 캐시가 맞아도 <b>늘 0% 로 보여요</b>(다른 계산기에서도요). 중계를 최신 코드로 <b>다시 배포</b>해 줘요.' : ''}` : '중계 상태(/health)는 못 읽었어요. 일반 OpenAI 호환 주소여도 추론 강도 · 캐시 진단은 그대로 써요.';
+        const relay = h === undefined ? '중계인지 확인하는 중…' : h ? `<b class="ddk-ok">딸깍 중계예요.</b>${'googleKeys' in h ? ` Vertex 키 ${num(h.googleKeys)}개` : ''}${'studioKeys' in h && h.studioKeys ? ` · AI Studio 키 ${num(h.studioKeys)}개` : ''}${h.colo ? ` · 지역 ${esc(h.colo)}` : ''}${h.key === false ? ' · <span class="ddk-bad">RELAY_KEY 없음</span>' : ''}${!(h.rev >= 3) ? '</p><p class="ddk-hint"><b class="ddk-bad">옛 판 중계예요.</b> 캐시로 읽힌 토큰 수를 알려 주지 않아서, 캐시가 맞아도 <b>늘 0% 로 보여요</b>(다른 계산기에서도요). 중계를 최신 코드로 <b>다시 배포</b>해 줘요.' : !(h.rev >= 4) ? '</p><p class="ddk-hint"><b class="ddk-bad">중계를 다시 배포해 줘요.</b> 이 판은 구글이 429 로 막으면 바로 다른 지역으로 넘겨서 <b>캐시가 빗나가요</b>. 최신 판은 먼저 같은 지역에서 버텨요.' : ''}` : '중계 상태(/health)는 못 읽었어요. 일반 OpenAI 호환 주소여도 추론 강도 · 캐시 진단은 그대로 써요.';
         html = `<div class="ddk-item ${online ? 'ok' : 'warn'}"><div class="ddk-item-h">${tag}<b>${what}</b></div><p class="ddk-hint" style="word-break:break-all !important">${esc(url)}${o.custom_model ? ` · 모델 ${esc(o.custom_model)}` : ''}</p><p class="ddk-hint">${relay}</p></div>`;
     } else if (cc) {
         html = `<div class="ddk-item"><div class="ddk-item-h">${tag}<b>${esc(o.chat_completion_source || '다른')} 연결로 보내고 있어요</b></div><p class="ddk-hint">이대로 써도 돼요. 한 번에 맞추기 · 캐시 진단 · 추론 강도는 그대로 돼요.</p></div>`;
