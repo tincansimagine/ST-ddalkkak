@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.2';
+const VERSION = '0.1.3';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -188,6 +188,8 @@ function noteUsage(rec, text) {
         setTimeout(refreshQuick, 0);
     }
     if (rec.flex && tier.toLowerCase() === 'flex') { S.tierWarned = false; const st = settings(), k = flexKey(rec.model); if (k && !st.flexOk?.[k]) { st.flexOk = { ...(st.flexOk || {}), [k]: true }; if (st.noFlex) delete st.noFlex[k]; save(); } }
+    if (rec.usage?.prompt == null && text && !/"error"/.test(text.slice(0, 400))) { S.blind = { n: (S.blind?.n || 0) + 1, stream: rec.stream, custom: rec.source === 'custom', source: rec.source }; }
+    else if (rec.usage?.prompt != null) S.blind = null;
     addLedger(rec);
     if (rec.kind !== 'aux' && rec.kind !== 'quiet') { S.lastDone = Date.now(); rec.doneAt = S.lastDone; judgeCache(rec); }
     queueRender();
@@ -891,7 +893,16 @@ function addLedger(rec) {
     const keys = Object.keys(st.ledger.days).sort(); while (keys.length > 31) delete st.ledger.days[keys.shift()];
     save();
 }
-function savingsHtml() {
+function blindHtml() {
+    const b = S.blind; if (!b) return '';
+    let why, fix = '';
+    if (!b.custom && !b.stream) why = '지금 연결은 스트리밍을 꺼 두면 실리태번이 답에서 토큰 수를 떼고 넘겨줘요. <b>스트리밍을 켜면</b> 셀 수 있어요.';
+    else if (b.custom && b.stream && !bodyGet('stream_options')) { why = '지금 주소가 스트리밍 답에 토큰 수를 안 실어 줘요. 아래 줄을 넣으면 실어 주는 곳이 많아요.'; fix = '<div class="ddk-btns"><div role="button" tabindex="0" class="ddk-btn rose" id="ddk_usage_on">토큰 수 받아 오는 줄 넣기</div></div>'; }
+    else why = '지금 연결이 답에 토큰 수를 안 실어 줘서 딸깍이 셀 방법이 없어요.';
+    return `<div class="ddk-item warn"><div class="ddk-item-h"><b>방금 답 ${num(b.n)}번은 못 셌어요</b></div><p class="ddk-hint">답에 토큰 수(usage)가 없었어요. 그래서 아래 숫자가 안 움직여요. ${why}</p>${fix}</div>`;
+}
+function savingsHtml() { return blindHtml() + savingsBody(); }
+function savingsBody() {
     const st = settings();
     const p = priceFor(modelNow());
     if (!p) return `<div class="ddk-empty">아낀 값을 보려면 「연결 · 비용」 탭의 「값」에 지금 모델의 100만 토큰당 값을 적어 주세요.<br>미리 넣어 둔 값은 ${PRICE_TABLE.map(x => x.name).join(', ')}뿐이에요.</div>`;
@@ -1180,6 +1191,7 @@ function bindUi() {
     $d.on('click', '#ddk_bar_on', () => { const st = settings(); st.bar = st.bar === false; save(); refreshQuick(); });
     $d.on('click', '#ddk_role_user', () => { const st = settings(); st.relocRole = relocAsUser() ? 'system' : 'user'; save(); refreshQuick(); });
     $d.on('input', '.ddk-price', function () { const st = settings(); st.price[this.dataset.k] = this.value; save(); refreshBar(true); $('#ddk_savings').html(savingsHtml()); });
+    $d.on('click', '#ddk_usage_on', () => { bodySet('stream_options', { include_usage: true }); S.blind = null; refreshQuick(); toastr.info('추가 본문에 stream_options 줄을 넣었어요. 다음 답부터 세어 봐요. 400 이 뜨면 그 줄만 지우면 돼요.', '딸깍', { timeOut: 9000 }); });
     $d.on('click', '#ddk_ledger_reset', () => { const st = settings(); st.ledger = null; for (const k of Object.keys(SESSION)) SESSION[k] = 0; save(); refreshQuick(); });
     $d.on('click', '#ddk_bar [data-act="why"]', () => { const ext = document.querySelector('#extensions-settings-button .drawer-toggle'); if (ext && !$('#rm_extensions_block').is(':visible')) ext.click(); $('#ddk_panel').addClass('is-open'); const lastV = [...S.mains].reverse().find(x => x.verdict && x.chatId === ctx().chatId); if (lastV?.verdict === 'prompt') { $('.ddk-tab[data-tab="home"]').trigger('click'); oneClick(); } else $('.ddk-tab[data-tab="diag"]').trigger('click'); document.getElementById('ddk_panel')?.scrollIntoView({ block: 'start' }); });
     $d.on('click', '#ddk_bar [data-act="flexoff"], #ddk_flex_off', () => { setFlex(false); refreshQuick(); toastr.info('Flex 줄을 뺐어요.', '딸깍'); });
