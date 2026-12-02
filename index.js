@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.12';
+const VERSION = '0.1.13';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -192,7 +192,7 @@ function noteUsage(rec, text) {
         setTimeout(refreshQuick, 0);
     }
     if (rec.flex && tier.toLowerCase() === 'flex') { S.tierWarned = false; const st = settings(), k = flexKey(rec.model); if (k && !st.flexOk?.[k]) { st.flexOk = { ...(st.flexOk || {}), [k]: true }; if (st.noFlex) delete st.noFlex[k]; save(); } }
-    if (rec.usage?.prompt == null && text && !/"error"/.test(text.slice(0, 400))) { S.blind = { n: (S.blind?.n || 0) + 1, stream: rec.stream, custom: rec.source === 'custom', source: rec.source }; }
+    if (rec.usage?.prompt == null && text && !/"error"/.test(text.slice(0, 400))) { const tail = text.slice(-600); S.blind = { n: (S.blind?.n || 0) + 1, stream: rec.stream, custom: rec.source === 'custom', source: rec.source, cut: !!rec.stream && !/\[DONE\]/.test(tail) && !/"finish_reason"\s*:\s*"/.test(tail), sec: Math.round((Date.now() - rec.t) / 1000), tailErr: (tail.match(/"error"\s*:\s*\{\s*"message"\s*:\s*"([^"]{0,160})/) || [])[1] || '' }; }
     else if (rec.usage?.prompt != null) S.blind = null;
     addLedger(rec);
     if (rec.kind !== 'aux' && rec.kind !== 'quiet') { S.lastDone = Date.now(); rec.doneAt = S.lastDone; judgeCache(rec); }
@@ -906,7 +906,9 @@ function addLedger(rec) {
 function blindHtml() {
     const b = S.blind; if (!b) return '';
     let why, fix = '';
-    if (!b.custom && !b.stream) why = '지금 연결은 스트리밍을 꺼 두면 실리태번이 답에서 토큰 수를 떼고 넘겨줘요. <b>스트리밍을 켜면</b> 셀 수 있어요.';
+    if (b.tailErr) why = `답 끝에 오류가 실려 왔어요: 「${esc(b.tailErr)}」. 토큰 수는 맨 마지막 조각에 실려 오는데 그 전에 멈춘 거예요.`;
+    else if (b.cut) why = `답 흐름이 끝 표시 없이 <b>${num(b.sec)}초 만에 중간에 끊겼어요.</b> 토큰 수는 맨 마지막 조각에 실려 오는데 그 조각이 오기 전에 끊긴 거예요. 중계는 끝까지 가면 반드시 끝 표시를 보내니까, 중계를 돌리는 곳(또는 그 사이 연결)이 먼저 끊은 거예요.${/supabase\.co/.test(String(oai().custom_url || '')) ? ' Supabase 무료 함수는 한 요청을 150초까지만 돌려요 (대기 시간 포함). 답이 길면 여기서 잘려요 — 최대 응답 길이나 추론 강도를 낮추거나, 버셀 · 클라우드플레어 중계를 쓰면 안 끊겨요.' : ''}`;
+    else if (!b.custom && !b.stream) why = '지금 연결은 스트리밍을 꺼 두면 실리태번이 답에서 토큰 수를 떼고 넘겨줘요. <b>스트리밍을 켜면</b> 셀 수 있어요.';
     else if (b.custom && b.stream && !bodyGet('stream_options')) { why = '지금 주소가 스트리밍 답에 토큰 수를 안 실어 줘요. 아래 줄을 넣으면 실어 주는 곳이 많아요.'; fix = '<div class="ddk-btns"><div role="button" tabindex="0" class="ddk-btn rose" id="ddk_usage_on">토큰 수 받아 오는 줄 넣기</div></div>'; }
     else why = '지금 연결이 답에 토큰 수를 안 실어 줘서 딸깍이 셀 방법이 없어요.';
     return `<div class="ddk-item warn"><div class="ddk-item-h"><b>방금 답 ${num(b.n)}번은 못 셌어요</b></div><p class="ddk-hint">답에 토큰 수(usage)가 없었어요. 그래서 아래 숫자가 안 움직여요. ${why}</p>${fix}</div>`;
