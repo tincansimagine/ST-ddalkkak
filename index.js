@@ -3,6 +3,9 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
+const VERSION = '0.1.2';
+{ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
+
 const KEY = 'ddalkkak';
 const GEN_PATH = '/api/backends/chat-completions/generate';
 const DEPLOY = {
@@ -809,13 +812,15 @@ function refreshConn() {
         const relay = h === undefined ? '중계인지 확인하는 중…' : h ? `<b class="ddk-ok">딸깍 중계예요.</b>${'googleKeys' in h ? ` Vertex 키 ${num(h.googleKeys)}개` : ''}${'studioKeys' in h && h.studioKeys ? ` · AI Studio 키 ${num(h.studioKeys)}개` : ''}${h.colo ? ` · 지역 ${esc(h.colo)}` : ''}${h.key === false ? ' · <span class="ddk-bad">RELAY_KEY 없음</span>' : ''}` : '중계 상태(/health)는 못 읽었어요. 일반 OpenAI 호환 주소여도 추론 강도 · 캐시 진단은 그대로 써요.';
         html = `<div class="ddk-item ${online ? 'ok' : 'warn'}"><div class="ddk-item-h">${tag}<b>${what}</b></div><p class="ddk-hint" style="word-break:break-all !important">${esc(url)}${o.custom_model ? ` · 모델 ${esc(o.custom_model)}` : ''}</p><p class="ddk-hint">${relay}</p></div>`;
     } else if (cc) {
-        html = `<div class="ddk-item"><div class="ddk-item-h">${tag}<b>${esc(o.chat_completion_source || '다른')} 연결로 보내고 있어요</b></div><p class="ddk-hint">캐시 진단은 그대로 돼요. Flex · 추론 강도를 직접 적으려면 아래의 중계나 오픈라우터로 바꿔요.</p></div>`;
+        html = `<div class="ddk-item"><div class="ddk-item-h">${tag}<b>${esc(o.chat_completion_source || '다른')} 연결로 보내고 있어요</b></div><p class="ddk-hint">이대로 써도 돼요. 한 번에 맞추기 · 캐시 진단 · 추론 강도는 그대로 돼요.</p></div>`;
     } else {
-        html = '<div class="ddk-item warn"><div class="ddk-item-h"><b>Chat Completion 연결이 아니에요</b></div><p class="ddk-hint">아래에서 중계나 오픈라우터를 고르면 알아서 바뀌어요.</p></div>';
+        html = '<div class="ddk-item warn"><div class="ddk-item-h"><b>Chat Completion 연결이 아니에요</b></div><p class="ddk-hint">API 탭에서 Chat Completion 으로 연결하거나, 아래에서 중계나 오픈라우터를 고르면 알아서 바뀌어요.</p></div>';
     }
     if (custom && url && !online) html += '<div class="ddk-btns"><div role="button" tabindex="0" class="ddk-btn rose" id="ddk_reconnect">접속하기</div></div>';
     $('#ddk_conn_now').html(html);
-    $('#ddk_sw_relay').toggleClass('on', formOpen === 'relay'); $('#ddk_sw_or').toggleClass('on', formOpen === 'or');
+    $('#ddk_sw_keep').toggleClass('on', !formOpen); $('#ddk_sw_relay').toggleClass('on', formOpen === 'relay'); $('#ddk_sw_or').toggleClass('on', formOpen === 'or');
+    $('#ddk_keep_form').toggleClass('ddk-hide', !!formOpen);
+    $('#ddk_keep_note').text(!cc ? 'Chat Completion 연결일 때만 붙을 수 있어요. API 탭에서 Chat Completion 으로 연결해 줘요.' : custom ? '' : 'Flex 줄을 직접 적는 건 사용자 정의(Custom) 연결에서만 돼요. 지금 연결에서는 Flex 스위치만 못 쓰고 나머지는 다 돼요.');
     $('#ddk_conn_form').toggleClass('ddk-hide', formOpen !== 'relay');
     $('#ddk_or_form').toggleClass('ddk-hide', formOpen !== 'or');
 }
@@ -1103,8 +1108,13 @@ function panelHtml() {
     <div class="ddk-pane" data-pane="conn">
       <div class="ddk-h">지금 연결</div>
       <div id="ddk_conn_now"></div>
-      <p class="ddk-lead">실리태번은 <b>한 번에 한 곳으로만</b> 보내요. 위에 적힌 곳이 지금 쓰는 연결이에요. 아래에서 다른 곳을 고르면 그쪽으로 <b>바뀌어요</b>(둘을 같이 쓰는 게 아니에요). 왔다 갔다 하려면 API 탭 맨 위 「연결 프로필」로 각각 저장해 둬요.</p>
-      <div class="ddk-seg ddk-seg2" id="ddk_switch"><div role="button" tabindex="0" id="ddk_sw_relay" data-v="relay">중계로 바꾸기</div><div role="button" tabindex="0" id="ddk_sw_or" data-v="or">오픈라우터로 바꾸기</div></div>
+      <p class="ddk-lead">실리태번은 <b>한 번에 한 곳으로만</b> 보내요. 위에 적힌 곳이 지금 쓰는 연결이에요. 이미 연결해 뒀으면 그대로 두면 되고, 아래에서 다른 곳을 고르면 그쪽으로 <b>바뀌어요</b>(둘을 같이 쓰는 게 아니에요). 왔다 갔다 하려면 API 탭 맨 위 「연결 프로필」로 각각 저장해 둬요.</p>
+      <div class="ddk-seg ddk-seg3" id="ddk_switch" style="margin:10px 0 0 !important"><div role="button" tabindex="0" id="ddk_sw_keep" data-v="keep">실리 그대로</div><div role="button" tabindex="0" id="ddk_sw_relay" data-v="relay">중계로</div><div role="button" tabindex="0" id="ddk_sw_or" data-v="or">오픈라우터로</div></div>
+
+      <div id="ddk_keep_form">
+        <p class="ddk-lead">API 탭에서 이미 연결해 뒀으면 <b>여기서 더 할 것 없어요.</b> 딸깍은 그 연결을 건드리지 않고 그대로 붙어서, 「한 번에」 맞추기와 캐시 진단을 해요. 추론 강도는 아래에서 바꾸면 실리태번 설정에 그대로 들어가요.</p>
+        <p class="ddk-hint" id="ddk_keep_note"></p>
+      </div>
 
       <div id="ddk_conn_form" class="ddk-hide">
         <p class="ddk-lead">버텍스 키를 중계에 넣어서 쓰는 길이에요. 버텍스 크레딧을 쓸 수 있어요. 제미나이 4 계열은 Flex 가 없어요.</p>
@@ -1176,7 +1186,7 @@ function bindUi() {
     $d.on('click', '#ddk_or_connect', () => connectOpenRouter());
     $d.on('click', '#ddk_bar [data-act="flex"]', () => { if (!isCustom()) return; setFlex(!flexOn()); refreshQuick(); });
     $d.on('click', '#ddk_bar [data-act="effort"]', () => { const order = ['low', 'medium', 'high']; const now = effortNow(); setEffort(order[(order.indexOf(now) + 1) % order.length]); refreshQuick(); });
-    $d.on('click', '#ddk_switch [role="button"]', function () { formOpen = formOpen === this.dataset.v ? null : this.dataset.v; refreshConn(); });
+    $d.on('click', '#ddk_switch [role="button"]', function () { const v = this.dataset.v; formOpen = v === 'keep' || formOpen === v ? null : v; refreshConn(); });
     $d.on('click', '#ddk_reconnect', () => { $('#api_button_openai').trigger('click'); setTimeout(refreshQuick, 2500); });
     $d.on('click', '#ddk_scan', async function () { $(this).addClass('busy'); $('#ddk_diag').html('<div class="ddk-empty">살펴보는 중…</div>'); await scanNow(); $(this).removeClass('busy'); render(); refreshQuick(); });
     $d.on('click', '#ddk_flex', function () { if ($(this).hasClass('is-off')) return; setFlex(!flexOn()); refreshQuick(); });

@@ -171,3 +171,5 @@
 .ddk-switch { display: block !important; }
 .ddk-tab, .ddk-btn, .ddk-seg [role="button"], .ddk-switch { background-image: none !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; }
 .ddk-tab { background: transparent !important; border-left: 0 !important; border-right: 0 !important; border-top: 0 !important; border-radius: 0 !important; }
+
+#ddk_panel .ddk-toggle > .ddk-switch { flex: 0 0 42px !important; width: 42px !important; min-width: 42px !important; max-width: 42px !important; height: 24px !important; padding: 0 !important; margin: 0 !important; }
