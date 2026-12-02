@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.3';
+const VERSION = '0.1.4';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -811,7 +811,7 @@ function refreshConn() {
         checkHealth(base);
         const h = HEALTH.url === base ? HEALTH.data : undefined;
         const what = h ? '중계로 보내고 있어요' : '사용자 정의 주소로 보내고 있어요';
-        const relay = h === undefined ? '중계인지 확인하는 중…' : h ? `<b class="ddk-ok">딸깍 중계예요.</b>${'googleKeys' in h ? ` Vertex 키 ${num(h.googleKeys)}개` : ''}${'studioKeys' in h && h.studioKeys ? ` · AI Studio 키 ${num(h.studioKeys)}개` : ''}${h.colo ? ` · 지역 ${esc(h.colo)}` : ''}${h.key === false ? ' · <span class="ddk-bad">RELAY_KEY 없음</span>' : ''}` : '중계 상태(/health)는 못 읽었어요. 일반 OpenAI 호환 주소여도 추론 강도 · 캐시 진단은 그대로 써요.';
+        const relay = h === undefined ? '중계인지 확인하는 중…' : h ? `<b class="ddk-ok">딸깍 중계예요.</b>${'googleKeys' in h ? ` Vertex 키 ${num(h.googleKeys)}개` : ''}${'studioKeys' in h && h.studioKeys ? ` · AI Studio 키 ${num(h.studioKeys)}개` : ''}${h.colo ? ` · 지역 ${esc(h.colo)}` : ''}${h.key === false ? ' · <span class="ddk-bad">RELAY_KEY 없음</span>' : ''}${!(h.rev >= 3) ? '</p><p class="ddk-hint"><b class="ddk-bad">옛 판 중계예요.</b> 캐시로 읽힌 토큰 수를 알려 주지 않아서, 캐시가 맞아도 <b>늘 0% 로 보여요</b>(다른 계산기에서도요). 중계를 최신 코드로 <b>다시 배포</b>해 줘요.' : ''}` : '중계 상태(/health)는 못 읽었어요. 일반 OpenAI 호환 주소여도 추론 강도 · 캐시 진단은 그대로 써요.';
         html = `<div class="ddk-item ${online ? 'ok' : 'warn'}"><div class="ddk-item-h">${tag}<b>${what}</b></div><p class="ddk-hint" style="word-break:break-all !important">${esc(url)}${o.custom_model ? ` · 모델 ${esc(o.custom_model)}` : ''}</p><p class="ddk-hint">${relay}</p></div>`;
     } else if (cc) {
         html = `<div class="ddk-item"><div class="ddk-item-h">${tag}<b>${esc(o.chat_completion_source || '다른')} 연결로 보내고 있어요</b></div><p class="ddk-hint">이대로 써도 돼요. 한 번에 맞추기 · 캐시 진단 · 추론 강도는 그대로 돼요.</p></div>`;
@@ -901,7 +901,8 @@ function blindHtml() {
     else why = '지금 연결이 답에 토큰 수를 안 실어 줘서 딸깍이 셀 방법이 없어요.';
     return `<div class="ddk-item warn"><div class="ddk-item-h"><b>방금 답 ${num(b.n)}번은 못 셌어요</b></div><p class="ddk-hint">답에 토큰 수(usage)가 없었어요. 그래서 아래 숫자가 안 움직여요. ${why}</p>${fix}</div>`;
 }
-function savingsHtml() { return blindHtml() + savingsBody(); }
+function oldRelayHtml() { const h = HEALTH.data; if (!isCustom() || !h || h.rev >= 3) return ''; return '<div class="ddk-item warn"><div class="ddk-item-h"><b>캐시가 0% 로만 보일 수 있어요</b></div><p class="ddk-hint">지금 중계가 옛 판이라 답에 「캐시로 읽힌 토큰」이 안 실려 와요. 실제로 캐시가 맞았는지 딸깍이 알 길이 없어요. 중계를 최신 코드로 다시 배포하면 보여요.</p></div>'; }
+function savingsHtml() { return oldRelayHtml() + blindHtml() + savingsBody(); }
 function savingsBody() {
     const st = settings();
     const p = priceFor(modelNow());
