@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.4';
+const VERSION = '0.1.5';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -215,13 +215,14 @@ function judgeCache(rec) {
     if (rec.expectShare == null) v = real >= 0.5 ? 'ok' : 'first';
     else if (floor && u.prompt < floor) v = 'short';
     else if (real >= Math.max(0.3, rec.expectShare - 0.25)) v = 'ok';
-    else if (rec.expectShare < 0.6) v = 'prompt';
+    else if (rec.expectShare < 0.6) v = rec.expectShare >= 0.3 && real < 0.1 && (!floor || u.prompt * rec.expectShare >= floor) ? 'both' : 'prompt';
     else if (rec.prevDone && rec.t - rec.prevDone >= COOL_MIN * 60000) v = 'cold';
     else v = 'server';
     rec.verdict = v;
     // 안 맞아서 더 낸 값 (맞았어야 할 만큼에서 실제 맞은 만큼을 뺀 토큰 × (입력 값 − 캐시 값))
     const p = priceFor(rec.model);
-    if (p && rec.expectShare != null && v !== 'ok') { const lost = Math.max(0, Math.round(u.prompt * (v === 'prompt' ? 0.9 : rec.expectShare)) - u.cached); rec.lostUsd = lost * (p.in - p.cached) / 1e6 * (flexServed(rec) ? FLEX_RATE : 1); }
+    if (p && rec.expectShare != null && v !== 'ok') { const lost = Math.max(0, Math.round(u.prompt * (v === 'prompt' || v === 'both' ? 0.9 : rec.expectShare)) - u.cached); rec.lostUsd = lost * (p.in - p.cached) / 1e6 * (flexServed(rec) ? FLEX_RATE : 1); }
+    if (v === 'both' && Date.now() - (S.missToastAt || 0) > 90000) { S.missToastAt = Date.now(); toastr.warning(`방금 턴은 캐시가 ${pct(real)}만 맞았어요. 앞 ${pct(rec.expectShare)}는 지난번과 똑같았는데 구글이 그것도 안 잡아 줬어요. 「캐시 진단」 탭에 자세히 있어요.`, '딸깍', { timeOut: 12000 }); }
     if (v === 'prompt' && Date.now() - (S.missToastAt || 0) > 90000) {
         S.missToastAt = Date.now();
         toastr.warning(`방금 턴은 캐시가 ${pct(real)}만 맞았어요. 프롬프트 앞부분이 바뀌었어요: ${rec.breakLabel || '알 수 없는 곳'}${rec.lostUsd ? ` (${money(rec.lostUsd)} 더 냄)` : ''}. 딸깍 → 「한 번에 맞추기」로 고칠 수 있어요.`, '딸깍', { timeOut: 12000 });
@@ -231,6 +232,7 @@ const VERDICT = {
     ok: ['맞음', 'ok', '캐시가 맞았어요.'],
     first: ['첫 요청', '', '이 대화에서 처음 보낸 요청이라 맞을 캐시가 없었어요. 다음 턴부터 맞아요.'],
     short: ['너무 짧음', '', '입력이 캐시가 잡히는 최소 길이보다 짧아요. 대화가 쌓이면 맞기 시작해요.'],
+    both: ['깨짐 + 구글 누락', 'bad', '프롬프트 뒤쪽이 달라진 것도 있지만, 그대로였던 앞부분조차 캐시가 안 잡혔어요. 뒤쪽은 「캐시 진단」에서 보고 고칠 수 있고, 앞부분이 안 잡힌 건 구글 쪽 일이에요 — 버텍스 global 위치에서 암시적 캐시가 잘 안 잡힌다는 보고가 있어요. 중계의 VERTEX_LOCATION 을 us-central1 같은 지역으로 바꿔 보는 길이 있어요(확인된 해결책은 아니에요).'],
     prompt: ['깨짐', 'bad', '프롬프트 앞부분이 지난번과 달라져서 캐시가 안 맞았어요. 고칠 수 있어요.'],
     cold: ['식음', 'warn', '프롬프트는 그대로였는데, 오래 쉬어서 캐시가 식었어요. 5분 안에 이어 쓰면 맞아요.'],
     server: ['구글 쪽 누락', 'warn', '프롬프트도 그대로고 금방 이어 썼는데 캐시가 안 맞았어요. 구글 쪽에서 가끔 생기는 일이라 고칠 것이 없어요.'],
@@ -470,6 +472,7 @@ function collectFixes() {
     const ext = ctx().extensionSettings || {};
     if (ext.memoria && ext.memoria.enabled !== false) {
         if (ext.memoria.splitInjection !== true) fixes.push({ id: 'memoria:split', kind: 'memoria', safe: true, taste: 'none', set: { splitInjection: true }, title: '메모리아: 고정 장부 켜기', problem: '매 턴 바뀌는 장부가 한 덩어리로 들어가요.', effect: '안 바뀌는 부분은 앞에 고정하고 바뀌는 부분만 최근 대화 옆에 둬요. 들어가는 내용은 같아요.' });
+        if (ext.memoria.splitInjection === true && Number(ext.memoria.injectDepth) > 1) fixes.push({ id: 'memoria:depth', kind: 'memoria', safe: false, taste: 'little', set: { injectDepth: 1 }, title: `메모리아: 장부 깊이 ${Number(ext.memoria.injectDepth)} → 1`, problem: `바뀌는 장부가 끝에서 ${Number(ext.memoria.injectDepth)}번째쯤에 끼어 있어서, 턴마다 그 뒤 메시지들이 통째로 다시 계산돼요.`, effect: '장부가 마지막 답 바로 앞으로 와서 다시 계산되는 양이 확 줄어요. 최근 메모가 모델 눈에 조금 더 가까워져요.' });
         if (ext.memoria.hideAtOnce === true) fixes.push({ id: 'memoria:atonce', kind: 'memoria', safe: true, taste: 'none', set: { hideAtOnce: false }, title: '메모리아: 「요약된 메시지는 바로 숨기기」 끄기', problem: '답마다 숨김 자리가 움직여서 매번 캐시가 깨져요.', effect: '20개씩 묶어서 숨겨요. 모델이 보는 원문이 조금 늘어요.' });
         if (ext.memoria.splitInjection !== true && ext.memoria.injectPosition && ext.memoria.injectPosition !== 'chat') fixes.push({ id: 'memoria:pos', kind: 'memoria', safe: false, taste: 'little', set: { injectPosition: 'chat', injectDepth: 1 }, title: '메모리아: 주입 위치를 채팅 내 · 깊이 1로', problem: '매 턴 바뀌는 장부가 프롬프트 앞쪽에 있어요.', effect: '장부가 최근 대화 옆으로 와요.' });
     }
