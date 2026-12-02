@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.9';
+const VERSION = '0.1.10';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -1051,7 +1051,7 @@ function render() {
         const sumP = used.reduce((a, r) => a + r.usage.prompt, 0), sumC = used.reduce((a, r) => a + (r.usage.cached || 0), 0);
         const known = used.some(r => r.usage.cached != null);
         html.push('<div class="ddk-h">실제 캐시 적중</div>');
-        html.push(known ? `<div class="ddk-meter"><i style="width:${(last.usage.cached || 0) / last.usage.prompt * 100}%"></i></div><p class="ddk-hint">마지막 답은 입력 ${num(last.usage.prompt)}토큰 중 <b>${num(last.usage.cached || 0)}토큰(${pct((last.usage.cached || 0) / last.usage.prompt)})</b>이 캐시였어요. 최근 ${used.length}번 평균 ${pct(sumC / Math.max(1, sumP))}${last.usage.think ? ` · 생각 ${num(last.usage.think)}토큰` : ''}${last.usage.out != null ? ` · 답 ${num(Math.max(0, last.usage.out - (last.usage.think || 0)))}토큰` : ''}${last.usage.tier ? ` · 티어 ${esc(last.usage.tier)}` : ''}</p>${last.tierMiss ? '<div class="ddk-item bad"><div class="ddk-item-h"><span class="ddk-tag bad">Flex 안 먹음</span><b>Flex 로 보냈는데 다른 티어로 나갔어요</b></div><p class="ddk-hint">반값이 아닐 수 있어요. 중계를 최신으로 다시 배포했는지, 이 모델이 Flex 를 받는지 봐 주세요.</p></div>' : ''}${last.usage.think && last.usage.out && last.usage.think > (last.usage.out - last.usage.think) * 2 ? '<p class="ddk-hint ddk-warn">생각에 쓴 토큰이 답의 두 배가 넘어요. 추론 강도를 내리면 출력 값이 많이 줄어요.</p>' : ''}` : `<p class="ddk-hint">입력 ${num(last.usage.prompt)}토큰. 이 연결은 캐시된 토큰 수를 알려 주지 않아요. 아래 "예상"으로 봐 주세요.</p>`);
+        html.push(known ? `<div class="ddk-meter"><i style="width:${(last.usage.cached || 0) / last.usage.prompt * 100}%"></i></div><p class="ddk-hint">마지막 답은 입력 ${num(last.usage.prompt)}토큰 중 <b>${num(last.usage.cached || 0)}토큰(${pct((last.usage.cached || 0) / last.usage.prompt)})</b>이 캐시였어요. 최근 ${used.length}번 평균 ${pct(sumC / Math.max(1, sumP))}${last.usage.think ? ` · 생각 ${num(last.usage.think)}토큰` : ''}${last.usage.out != null ? ` · 답 ${num(Math.max(0, last.usage.out - (last.usage.think || 0)))}토큰` : ''}${last.usage.tier ? ` · 티어 ${esc(last.usage.tier)}` : ''}${(() => { const rs = S.mains.filter(x => x.chatId === last.chatId && x.region).slice(-6).map(x => x.region); return rs.length ? ` · 중계가 내보낸 지역 ${esc(rs.join(' → '))}` : ''; })()}</p>${last.tierMiss ? '<div class="ddk-item bad"><div class="ddk-item-h"><span class="ddk-tag bad">Flex 안 먹음</span><b>Flex 로 보냈는데 다른 티어로 나갔어요</b></div><p class="ddk-hint">반값이 아닐 수 있어요. 중계를 최신으로 다시 배포했는지, 이 모델이 Flex 를 받는지 봐 주세요.</p></div>' : ''}${last.usage.think && last.usage.out && last.usage.think > (last.usage.out - last.usage.think) * 2 ? '<p class="ddk-hint ddk-warn">생각에 쓴 토큰이 답의 두 배가 넘어요. 추론 강도를 내리면 출력 값이 많이 줄어요.</p>' : ''}` : `<p class="ddk-hint">입력 ${num(last.usage.prompt)}토큰. 이 연결은 캐시된 토큰 수를 알려 주지 않아요. 아래 "예상"으로 봐 주세요.</p>`);
     }
 
     // 턴 사이 견주기
