@@ -684,7 +684,7 @@ async function connectOpenRouter() {
     $('#api_button_openai').trigger('click');
     out.html(`<b class="ddk-ok">맞춰 놨어요.</b> 주소 openrouter.ai · 모델 ${esc(model)} · Flex 켬 · 추론 low${/gemini/i.test(model) ? ' · 후처리 반엄격' : ''}. 접속을 눌렀어요. 한 번 보낸 뒤 <a href="https://openrouter.ai/activity" target="_blank" rel="noopener noreferrer"><u>오픈라우터 활동 기록</u></a>에서 Flex 로 나갔는지 확인해요.`);
     $('#ddk_or_connect').removeClass('busy');
-    formOpen = false; HEALTH.url = '';
+    formOpen = null; HEALTH.url = '';
     setTimeout(refreshQuick, 2000);
 }
 
@@ -727,7 +727,7 @@ async function connectRelay() {
     bits.push('연결을 Custom(OpenAI 호환)으로 맞추고 접속을 눌렀어요.');
     out.html(bits.join(' · '));
     $('#ddk_connect').removeClass('busy');
-    formOpen = false; HEALTH.url = '';
+    formOpen = null; HEALTH.url = '';
     setTimeout(refreshQuick, 2000);
 }
 
@@ -752,7 +752,7 @@ async function oneClick() {
     if (!plan.length) { out.html('<b class="ddk-ok">고칠 것이 없어요.</b> Flex · 추론 강도 · 캐시 모두 맞춰져 있어요.' + (S.diff ? '' : '<br><span class="ddk-hint">답을 두세 번 받은 뒤 한 번 더 누르면, 턴마다 바뀌는 것(요약 · 트래커 같은 확장)까지 살펴요.</span>')); return; }
     const risky = plan.filter(f => !preChecked(f)).length;
     out.html(`<b>${plan.length}가지를 찾았어요.</b> 아직 아무것도 안 바꿨어요. 아래에서 무엇이 문제이고 바꾸면 어떻게 되는지 보고, 고른 것만 적용해요.${risky ? ' 위에서 고른 기준(맛 보존 · 균형 · 최대 절약)에 따라 일부는 골라 두지 않았어요. 기준을 바꾸면 체크도 따라 바뀌어요.' : ''}${S.instant?.woke?.length ? `<br><span class="ddk-warn">살펴보는 동안 다른 확장(${S.instant.woke.map(esc).join(', ')})이 요청을 보냈어요. 그 확장은 보내지 않는 조립에도 반응해요.</span>` : ''}${S.diff ? '' : '<br><span class="ddk-hint">턴마다 바뀌는 것(요약 · 트래커 같은 확장)은 답을 두세 번 받은 뒤 다시 눌러야 잡혀요.</span>'}`);
-    box.html(`${plan.map(f => fixRow(f)).join('')}<div class="ddk-btns"><button type="button" class="ddk-btn rose" id="ddk_plan_apply">고른 것 적용</button><button type="button" class="ddk-btn text" id="ddk_plan_cancel">그만두기</button></div>`);
+    box.html(`${plan.map(f => fixRow(f)).join('')}<div class="ddk-btns"><div role="button" tabindex="0" class="ddk-btn rose" id="ddk_plan_apply">고른 것 적용</div><div role="button" tabindex="0" class="ddk-btn text" id="ddk_plan_cancel">그만두기</div></div>`);
 }
 function applyPlan() {
     const picked = new Set($('#ddk_plan .ddk-fix.on').map((_, el) => el.dataset.fix).get());
@@ -785,7 +785,7 @@ function cacheNow() {
 
 // 이미 API 탭에서 연결해 둔 사람은 다시 입력할 것이 없다 — 지금 연결을 읽어서 보여 주고, 바꿀 때만 입력 칸을 편다
 const HEALTH = { url: '', data: undefined };
-let formOpen = false;
+let formOpen = null;   // 'relay' | 'or' | null — 펼쳐 둔 "여기로 바꾸기" 칸
 async function checkHealth(base) {
     if (HEALTH.url === base) return;
     HEALTH.url = base; HEALTH.data = undefined;
@@ -797,24 +797,29 @@ function refreshConn() {
     const cc = c.mainApi === 'openai', custom = cc && isCustom();
     const online = c.onlineStatus && c.onlineStatus !== 'no_connection';
     const url = custom ? String(o.custom_url || '').trim() : '';
-    const box = $('#ddk_conn_now');
+    const tag = `<span class="ddk-tag ${online ? 'ok' : ''}">${online ? '연결됨' : '접속 안 됨'}</span>`;
     let html;
-    if (custom && url) {
+    if (custom && url && viaOpenRouter()) {
+        html = `<div class="ddk-item ${online ? 'ok' : 'warn'}"><div class="ddk-item-h">${tag}<b>오픈라우터로 보내고 있어요</b></div><p class="ddk-hint" style="word-break:break-all !important">${esc(url)}${o.custom_model ? ` · 모델 ${esc(o.custom_model)}` : ''}</p></div>`;
+    } else if (custom && url) {
         const base = url.replace(/\/+$/, '').replace(/(?<!\/functions)\/v1$/, '');
         checkHealth(base);
         const h = HEALTH.url === base ? HEALTH.data : undefined;
-        const relay = h === undefined ? '중계인지 확인하는 중…' : h ? `<b class="ddk-ok">딸깍 중계예요.</b>${'googleKeys' in h ? ` Vertex 키 ${num(h.googleKeys)}개` : ''}${'studioKeys' in h ? ` · AI Studio 키 ${num(h.studioKeys)}개` : ''}${h.colo ? ` · 지역 ${esc(h.colo)}` : ''}${h.key === false ? ' · <span class="ddk-bad">RELAY_KEY 없음</span>' : ''}` : '중계 상태(/health)는 못 읽었어요. 일반 OpenAI 호환 주소여도 Flex · 추론 강도 · 캐시 진단은 그대로 써요.';
-        html = `<div class="ddk-item ${online ? 'ok' : 'warn'}"><div class="ddk-item-h"><span class="ddk-tag ${online ? 'ok' : ''}">${online ? '연결됨' : '접속 안 됨'}</span><b>이미 연결돼 있어요</b></div><p class="ddk-hint" style="word-break:break-all !important">${esc(url)}${o.custom_model ? ` · 모델 ${esc(o.custom_model)}` : ''}</p><p class="ddk-hint">${relay}</p><p class="ddk-hint">API 탭에서 넣은 그대로 써요. 여기서 다시 입력할 것은 없어요.</p></div>${online ? '' : '<div class="ddk-btns"><button type="button" class="ddk-btn rose" id="ddk_reconnect">접속하기</button></div>'}<div class="ddk-btns"><button type="button" class="ddk-btn text" id="ddk_form_open">다른 중계로 바꾸기 · 새로 만들기</button></div>`;
+        const what = h ? '중계로 보내고 있어요' : '사용자 정의 주소로 보내고 있어요';
+        const relay = h === undefined ? '중계인지 확인하는 중…' : h ? `<b class="ddk-ok">딸깍 중계예요.</b>${'googleKeys' in h ? ` Vertex 키 ${num(h.googleKeys)}개` : ''}${'studioKeys' in h && h.studioKeys ? ` · AI Studio 키 ${num(h.studioKeys)}개` : ''}${h.colo ? ` · 지역 ${esc(h.colo)}` : ''}${h.key === false ? ' · <span class="ddk-bad">RELAY_KEY 없음</span>' : ''}` : '중계 상태(/health)는 못 읽었어요. 일반 OpenAI 호환 주소여도 추론 강도 · 캐시 진단은 그대로 써요.';
+        html = `<div class="ddk-item ${online ? 'ok' : 'warn'}"><div class="ddk-item-h">${tag}<b>${what}</b></div><p class="ddk-hint" style="word-break:break-all !important">${esc(url)}${o.custom_model ? ` · 모델 ${esc(o.custom_model)}` : ''}</p><p class="ddk-hint">${relay}</p></div>`;
     } else if (cc) {
-        html = `<div class="ddk-item"><div class="ddk-item-h"><span class="ddk-tag ${online ? 'ok' : ''}">${online ? '연결됨' : '접속 안 됨'}</span><b>지금은 ${esc(o.chat_completion_source || '다른')} 연결이에요</b></div><p class="ddk-hint">중계를 안 거치는 연결이에요. 캐시 진단은 그대로 되고, Flex 는 중계(Custom 연결)에서만 적을 수 있어요. 중계로 바꾸려면 아래에 넣어요.</p></div>`;
+        html = `<div class="ddk-item"><div class="ddk-item-h">${tag}<b>${esc(o.chat_completion_source || '다른')} 연결로 보내고 있어요</b></div><p class="ddk-hint">캐시 진단은 그대로 돼요. Flex · 추론 강도를 직접 적으려면 아래의 중계나 오픈라우터로 바꿔요.</p></div>`;
     } else {
-        html = '<div class="ddk-item warn"><div class="ddk-item-h"><b>Chat Completion 연결이 아니에요</b></div><p class="ddk-hint">아래에 중계 주소를 넣고 연결하면 알아서 바뀌어요.</p></div>';
+        html = '<div class="ddk-item warn"><div class="ddk-item-h"><b>Chat Completion 연결이 아니에요</b></div><p class="ddk-hint">아래에서 중계나 오픈라우터를 고르면 알아서 바뀌어요.</p></div>';
     }
-    box.html(html);
-    const hide = custom && url && !formOpen;
-    $('#ddk_conn_form').toggle(!hide);
-    $('#ddk_form_close').toggle(!!(custom && url && formOpen));
+    if (custom && url && !online) html += '<div class="ddk-btns"><div role="button" tabindex="0" class="ddk-btn rose" id="ddk_reconnect">접속하기</div></div>';
+    $('#ddk_conn_now').html(html);
+    $('#ddk_sw_relay').toggleClass('on', formOpen === 'relay'); $('#ddk_sw_or').toggleClass('on', formOpen === 'or');
+    $('#ddk_conn_form').toggleClass('ddk-hide', formOpen !== 'relay');
+    $('#ddk_or_form').toggleClass('ddk-hide', formOpen !== 'or');
 }
+
 
 // 값 계산 — 100만 토큰당 값을 적어 둔 사람한테만 보여 준다 (모델 값은 자주 바뀌어서 넣어 두지 않는다)
 // 값 — 달러로 셈하고, 환율을 적어 두면 원으로 보여 준다.
@@ -903,17 +908,17 @@ function barHtml() {
     const eff = effortNow();
     const last = [...S.mains].reverse().find(r => r.chatId === c.chatId);
     const bits = [];
-    if (flexRefused() && flexOn()) bits.push('<button type="button" class="ddk-bar-b ddk-bar-v bad" data-act="flexoff" title="이 모델은 Flex 를 받지 않는데 service_tier: flex 줄이 남아 있어요. 누르면 그 줄을 빼요.">Flex 줄 빼기</button>');
+    if (flexRefused() && flexOn()) bits.push('<div role="button" tabindex="0" class="ddk-bar-b ddk-bar-v bad" data-act="flexoff" title="이 모델은 Flex 를 받지 않는데 service_tier: flex 줄이 남아 있어요. 누르면 그 줄을 빼요.">Flex 줄 빼기</div>');
     else if (flexRefused()) bits.push('<span class="ddk-bar-x" title="이 모델은 Flex 를 받지 않아요. 캐시와 추론 강도로 아껴요.">정가 · Flex 안 됨</span>');
-    else bits.push(`<button type="button" class="ddk-bar-b ${flexOn() ? 'on' : ''}" data-act="flex" title="누르면 Flex 를 켜고 꺼요"${isCustom() ? '' : ' disabled'}>${flexOn() ? 'Flex' : '정가'}</button>`);
-    bits.push(`<button type="button" class="ddk-bar-b" data-act="effort" title="누르면 추론 강도가 low → medium → high 로 바뀌어요">추론 ${esc((EFFORTS.find(x => x[0] === eff) || [, eff])[1])}</button>`);
+    else bits.push(`<div role="button" tabindex="0" class="ddk-bar-b ${flexOn() ? 'on' : ''}${isCustom() ? '' : ' is-off'}" data-act="flex" title="누르면 Flex 를 켜고 꺼요">${flexOn() ? 'Flex' : '정가'}</div>`);
+    bits.push(`<div role="button" tabindex="0" class="ddk-bar-b" data-act="effort" title="누르면 추론 강도가 low → medium → high 로 바뀌어요">추론 ${esc((EFFORTS.find(x => x[0] === eff) || [, eff])[1])}</div>`);
     if (last?.tierMiss && !flexRefused()) bits.push('<span class="ddk-bar-x bad" title="Flex 로 보냈는데 다른 티어로 나갔다고 왔어요">Flex 안 먹음</span>');
     if (S.lastDone) {
         const sec = Math.max(0, Math.floor((Date.now() - S.lastDone) / 1000));
         const cold = sec >= COOL_MIN * 60;
         bits.push(`<span class="ddk-bar-x ${cold ? 'bad' : ''}" title="마지막 답을 받고 지난 시간. 오래 쉬면 캐시가 식어서 다음 턴은 캐시 없이 나갈 수 있어요.">${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} 전${cold ? ' · 캐시 식었을 수 있음' : ''}</span>`);
     }
-    if (last?.verdict && last.verdict !== 'ok') { const vd = VERDICT[last.verdict]; bits.push(`<button type="button" class="ddk-bar-b ddk-bar-v ${vd[1]}" data-act="why" title="${esc(vd[2])}${last.verdict === 'prompt' && last.breakLabel ? ` 바뀐 곳: ${esc(last.breakLabel)}` : ''} (누르면 진단을 열어요)">캐시 ${vd[0]}${last.verdict === 'prompt' && last.breakLabel ? ` · ${esc(String(last.breakLabel).slice(0, 18))}` : ''}${last.lostUsd ? ` · ${money(last.lostUsd)} 더 냄` : ''}</button>`); }
+    if (last?.verdict && last.verdict !== 'ok') { const vd = VERDICT[last.verdict]; bits.push(`<div role="button" tabindex="0" class="ddk-bar-b ddk-bar-v ${vd[1]}" data-act="why" title="${esc(vd[2])}${last.verdict === 'prompt' && last.breakLabel ? ` 바뀐 곳: ${esc(last.breakLabel)}` : ''} (누르면 진단을 열어요)">캐시 ${vd[0]}${last.verdict === 'prompt' && last.breakLabel ? ` · ${esc(String(last.breakLabel).slice(0, 18))}` : ''}${last.lostUsd ? ` · ${money(last.lostUsd)} 더 냄` : ''}</div>`); }
     if (last?.usage?.prompt) {
         const u = last.usage;
         bits.push(`<span class="ddk-bar-x" title="방금 턴 — 입력 토큰(그중 캐시) · 생각 · 답">입력 ${kTok(u.prompt)}${u.cached != null ? ` (캐시 ${pct(u.cached / u.prompt)})` : ''}${u.think ? ` · 생각 ${kTok(u.think)}` : ''}${u.out != null ? ` · 답 ${kTok(Math.max(0, u.out - (u.think || 0)))}` : ''}</span>`);
@@ -938,23 +943,23 @@ function refreshBar(force = false) {
     if (!bar.__paper || force) { bar.__paper = paper(); bar.setAttribute('data-paper', bar.__paper); }
     const html = barHtml();
     if (bar.__html !== html) { bar.innerHTML = html; bar.__html = html; }
-    bar.style.display = html ? '' : 'none';
+    bar.classList.toggle('ddk-hide', !html);
 }
 
 function refreshQuick() {
     const c = ctx(), o = oai();
     const custom = isCustom(), cc = c.mainApi === 'openai';
     $('#ddk_panel').attr('data-paper', paper());
-    $('#ddk_flex').toggleClass('on', flexOn()).prop('disabled', !custom);
+    $('#ddk_flex').toggleClass('on', flexOn()).toggleClass('is-off', !custom);
     const eff = effortNow();
-    $('#ddk_effort button').each((_, el) => $(el).toggleClass('on', el.dataset.v === eff));
+    $('#ddk_effort [role="button"]').each((_, el) => $(el).toggleClass('on', el.dataset.v === eff));
     const noFlex = custom && flexRefused();
-    $('#ddk_noflex_note').text(noFlex ? `지금 모델(${modelNow()})은 버텍스에서 Flex(반값 티어)가 없어요. 그래서 Flex 스위치는 숨겼어요. 이 모델에서 아끼는 길은 캐시(캐시로 읽힌 입력은 정가의 5%)와 추론 강도예요.` : '').toggle(noFlex);
+    $('#ddk_noflex_note').text(noFlex ? `지금 모델(${modelNow()})은 버텍스에서 Flex(반값 티어)가 없어요. 그래서 Flex 스위치는 숨겼어요. 이 모델에서 아끼는 길은 캐시(캐시로 읽힌 입력은 정가의 5%)와 추론 강도예요.` : '').toggleClass('ddk-hide', !noFlex);
     $('#ddk_flex_note').text(viaOpenRouter() && !noFlex ? '추가 본문에 service_tier: flex 한 줄을 넣고 빼요. 오픈라우터는 Flex 를 받는 제공자(Google AI Studio) 쪽으로 보내요. 그쪽이 꽉 차면 오류가 날 수 있어요.' : noFlex ? `지금 모델(${modelNow()})은 Flex 를 받지 않아요. 켜도 정가로 나가요. 이 모델에서 아낄 수 있는 건 캐시와 추론 강도예요.` : custom ? '추가 본문에 service_tier: flex 한 줄을 넣고 빼요. 반값인 대신 답이 늦을 수 있어요.' : `지금 연결(${cc ? o.chat_completion_source || '없음' : c.mainApi || '없음'})은 추가 본문을 못 적어요. Custom(OpenAI 호환) 연결 · 중계에서 써요.`);
     const st = settings();
     if (!$('#ddk_url').val()) $('#ddk_url').val(st.relayUrl || (custom ? String(o.custom_url || '').replace(/\/v1\/?$/, '') : ''));
     if (!$('#ddk_model').val()) $('#ddk_model').val(st.model || (custom ? o.custom_model || '' : ''));
-    $('#ddk_undo').toggle(!!st.undo);
+    $('#ddk_undo').toggleClass('ddk-hide', !st.undo);
     refreshConn();
     // 상태 칸
     const online = c.onlineStatus && c.onlineStatus !== 'no_connection';
@@ -969,11 +974,11 @@ function refreshQuick() {
     ];
     $('#ddk_stats').html(tiles.map(t => `<div class="ddk-stat ${t.cls}"><b title="${esc(t.b)}">${esc(t.b)}</b><small>${esc(t.s)}</small></div>`).join(''));
     $('#ddk_head_state').text(cache ? `캐시 ${pct(cache.v)}` : (online ? '연결됨' : ''));
-    $('#ddk_preset button').each((_, el) => $(el).toggleClass('on', el.dataset.v === (st.preset || 'balance')));
+    $('#ddk_preset [role="button"]').each((_, el) => $(el).toggleClass('on', el.dataset.v === (st.preset || 'balance')));
     $('#ddk_preset_note').text(PRESETS[st.preset || 'balance'][1].replace(noFlex || !custom ? /Flex (와, |· )/ : /$^/, (m0, g) => (g === '· ' ? '' : '')));
     $('#ddk_all_lead').text(noFlex ? '이 모델은 Flex 가 없어서, 캐시와 추론 강도로 아껴요. 캐시를 깨는 것을 전부 찾아요.' : custom ? 'Flex · 추론 강도 · 캐시를 깨는 것을 한꺼번에 살펴요.' : '추론 강도 · 캐시를 깨는 것을 한꺼번에 살펴요.');
-    $('#ddk_flex_card').toggle(!noFlex);
-    $('#ddk_flex_off').toggle(noFlex && flexOn());
+    $('#ddk_flex_card').toggleClass('ddk-hide', noFlex);
+    $('#ddk_flex_off').toggleClass('ddk-hide', !(noFlex && flexOn()));
     $('#ddk_bar_on').toggleClass('on', st.bar !== false);
     $('#ddk_role_user').toggleClass('on', relocAsUser());
     { const auto = PRICE_TABLE.find(x => x.re.test(String(modelNow()))); const ph = { in: auto ? `자동 ${auto.in}` : '100만 토큰당 달러', cached: auto ? `자동 ${auto.cached}` : '비우면 입력의 10%로 셈', out: auto ? `자동 ${auto.out}` : '100만 토큰당 달러 (생각 포함)' }; for (const k of ['in', 'cached', 'out']) { const el = document.getElementById(`ddk_price_${k}`); if (el) el.placeholder = ph[k]; } $('#ddk_price_note').text(auto ? `지금 모델은 ${auto.name} 값을 넣어 뒀어요(${auto.asOf} 확인). 값이 바뀌었으면 칸에 적어서 덮어써요.` : '지금 모델의 값은 넣어 둔 게 없어요. 세 칸을 적으면 아낀 값이 보여요.'); }
@@ -1069,7 +1074,7 @@ function render() {
     html.push('<div class="ddk-h">고칠 것</div>');
     if (fixes.length) {
         html.push(`<div id="ddk_fixes">${fixes.map(f => fixRow(f)).join('')}</div>`);
-        html.push('<div class="ddk-btns"><button type="button" class="ddk-btn rose" id="ddk_apply">고른 것 적용</button></div>');
+        html.push('<div class="ddk-btns"><div role="button" tabindex="0" class="ddk-btn rose" id="ddk_apply">고른 것 적용</div></div>');
     } else html.push('<div class="ddk-item ok">지금 고칠 것은 없어요.</div>');
     box.html(html.join(''));
 }
@@ -1079,48 +1084,54 @@ function panelHtml() {
 <div id="ddk_panel" class="ddk" data-paper="dark">
   <div class="ddk-head" id="ddk_head"><i class="ddk-mark"></i><span class="ddk-brand"><small>DDALKKAK</small><span>딸깍</span></span><span class="ddk-head-state" id="ddk_head_state"></span><i class="ddk-chev"></i></div>
   <div class="ddk-body">
-    <div class="ddk-tabs"><button type="button" class="ddk-tab on" data-tab="home">한 번에</button><button type="button" class="ddk-tab" data-tab="conn">연결 · 비용</button><button type="button" class="ddk-tab" data-tab="diag">캐시 진단</button></div>
+    <div class="ddk-tabs"><div role="button" tabindex="0" class="ddk-tab on" data-tab="home">한 번에</div><div role="button" tabindex="0" class="ddk-tab" data-tab="conn">연결 · 비용</div><div role="button" tabindex="0" class="ddk-tab" data-tab="diag">캐시 진단</div></div>
 
     <div class="ddk-pane on" data-pane="home">
       <div class="ddk-stats" id="ddk_stats"></div>
-      <div class="ddk-seg ddk-seg3" id="ddk_preset">${Object.entries(PRESETS).map(([v, [n]]) => `<button type="button" data-v="${v}">${n}</button>`).join('')}</div>
+      <div class="ddk-seg ddk-seg3" id="ddk_preset">${Object.entries(PRESETS).map(([v, [n]]) => `<div role="button" tabindex="0" data-v="${v}">${n}</div>`).join('')}</div>
       <p class="ddk-lead" id="ddk_preset_note" style="margin:6px 0 10px !important"></p>
-      <button type="button" class="ddk-btn primary" id="ddk_all">한 번에 맞추기</button>
+      <div role="button" tabindex="0" class="ddk-btn primary" id="ddk_all">한 번에 맞추기</div>
       <p class="ddk-lead"><span id="ddk_all_lead">추론 강도 · 캐시를 깨는 것을 한꺼번에 살펴요.</span> 누르면 먼저 <b>무엇이 문제이고 무엇을 바꿀지</b> 보여 주고, 고른 것만 바꿔요.</p>
       <div class="ddk-out" id="ddk_all_out"></div>
       <div id="ddk_plan"></div>
-      <div class="ddk-btns"><button type="button" class="ddk-btn text" id="ddk_undo" style="display:none">바꾼 것 되돌리기</button></div>
+      <div class="ddk-btns"><div role="button" tabindex="0" class="ddk-btn text ddk-hide" id="ddk_undo">바꾼 것 되돌리기</div></div>
       <div class="ddk-h" style="margin-top:18px !important">아낀 값</div>
       <div id="ddk_savings"></div>
-      <div class="ddk-btns"><button type="button" class="ddk-btn text" id="ddk_ledger_reset">아낀 값 기록 지우기</button></div>
+      <div class="ddk-btns"><div role="button" tabindex="0" class="ddk-btn text" id="ddk_ledger_reset">아낀 값 기록 지우기</div></div>
     </div>
 
     <div class="ddk-pane" data-pane="conn">
-      <div class="ddk-h">중계 연결</div>
+      <div class="ddk-h">지금 연결</div>
       <div id="ddk_conn_now"></div>
-      <div id="ddk_conn_form">
+      <p class="ddk-lead">실리태번은 <b>한 번에 한 곳으로만</b> 보내요. 위에 적힌 곳이 지금 쓰는 연결이에요. 아래에서 다른 곳을 고르면 그쪽으로 <b>바뀌어요</b>(둘을 같이 쓰는 게 아니에요). 왔다 갔다 하려면 API 탭 맨 위 「연결 프로필」로 각각 저장해 둬요.</p>
+      <div class="ddk-seg ddk-seg2" id="ddk_switch"><div role="button" tabindex="0" id="ddk_sw_relay" data-v="relay">중계로 바꾸기</div><div role="button" tabindex="0" id="ddk_sw_or" data-v="or">오픈라우터로 바꾸기</div></div>
+
+      <div id="ddk_conn_form" class="ddk-hide">
+        <p class="ddk-lead">버텍스 키를 중계에 넣어서 쓰는 길이에요. 버텍스 크레딧을 쓸 수 있어요. 제미나이 4 계열은 Flex 가 없어요.</p>
         <div class="ddk-field"><span>주소</span><input id="ddk_url" class="ddk-in" placeholder="https://내-중계.vercel.app" autocomplete="off" spellcheck="false"></div>
         <div class="ddk-field"><span>암호</span><input id="ddk_key" class="ddk-in" type="password" placeholder="RELAY_KEY 로 정한 값" autocomplete="off"></div>
-        <div class="ddk-field"><span>모델</span><input id="ddk_model" class="ddk-in" placeholder="예: gemini-2.5-pro" autocomplete="off" spellcheck="false"></div>
-        <div class="ddk-btns"><button type="button" class="ddk-btn rose" id="ddk_connect">이 중계로 연결</button><button type="button" class="ddk-btn" id="ddk_keygen">암호 만들기</button><button type="button" class="ddk-btn text" id="ddk_form_close" style="display:none">닫기</button></div>
+        <div class="ddk-field"><span>모델</span><input id="ddk_model" class="ddk-in" placeholder="예: gemini-4-carbon" autocomplete="off" spellcheck="false"></div>
+        <div class="ddk-btns"><div role="button" tabindex="0" class="ddk-btn rose" id="ddk_connect">이 중계로 연결</div><div role="button" tabindex="0" class="ddk-btn" id="ddk_keygen">암호 만들기</div></div>
         <div class="ddk-out" id="ddk_relay_out"></div>
         <p class="ddk-lead">중계가 아직 없으면 먼저 만들어요. 「암호 만들기」로 암호를 만들어 복사해 두고, 배포 화면의 RELAY_KEY 칸에 붙여 넣어요. 배포가 끝나면 나온 주소를 위에 넣어요.</p>
         <p class="ddk-lead"><b>429 가 잦으면</b> 중계 환경 변수에 다른 프로젝트의 키를 API_2 · API_3 … 로 더 넣어요. 중계가 알아서 돌려 써요.</p>
-        <div class="ddk-btns"><a class="ddk-btn" href="${DEPLOY.vercel}" target="_blank" rel="noopener noreferrer">Vercel 에 만들기</a><a class="ddk-btn" href="${DEPLOY.cloudflare}" target="_blank" rel="noopener noreferrer">Cloudflare 에 만들기</a><button type="button" class="ddk-btn" id="ddk_supa">Supabase 에 만들기</button></div>
+        <div class="ddk-btns"><a class="ddk-btn" href="${DEPLOY.vercel}" target="_blank" rel="noopener noreferrer">Vercel 에 만들기</a><a class="ddk-btn" href="${DEPLOY.cloudflare}" target="_blank" rel="noopener noreferrer">Cloudflare 에 만들기</a><div role="button" tabindex="0" class="ddk-btn" id="ddk_supa">Supabase 에 만들기</div></div>
         <div class="ddk-out" id="ddk_supa_out"></div>
       </div>
 
-      <div class="ddk-h">오픈라우터로 연결 <small>카본 Flex 가 되는 길</small></div>
-      <p class="ddk-lead" style="margin-top:0 !important">버텍스에는 제미나이 4 의 Flex 가 없어요. 오픈라우터는 Flex 를 AI 스튜디오 쪽으로 보내 줘요. 키만 넣으면 주소 · 모델 · Flex · 추론 low 를 맞추고 접속해요. 버텍스 크레딧은 못 쓰고, 오픈라우터에 따로 충전해야 해요.</p>
-      <div class="ddk-field"><span>키</span><input id="ddk_or_key" class="ddk-in" type="password" placeholder="sk-or-v1-…" autocomplete="off"></div>
-      <div class="ddk-field"><span>모델</span><input id="ddk_or_model" class="ddk-in" placeholder="google/gemini-4-carbon" autocomplete="off" spellcheck="false"></div>
-      <div class="ddk-btns"><button type="button" class="ddk-btn rose" id="ddk_or_connect">오픈라우터로 연결</button><a class="ddk-btn" href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">키 만들기</a></div>
-      <div class="ddk-out" id="ddk_or_out"></div>
+      <div id="ddk_or_form" class="ddk-hide">
+        <p class="ddk-lead">제미나이 4 의 Flex(반값)가 되는 길이에요. 오픈라우터가 Flex 를 AI 스튜디오 쪽으로 보내 줘요. 키만 넣으면 주소 · 모델 · Flex · 추론 low · 후처리를 맞추고 접속해요. <b>버텍스 크레딧은 못 쓰고</b>, 오픈라우터에 따로 충전해야 해요.</p>
+        <div class="ddk-field"><span>키</span><input id="ddk_or_key" class="ddk-in" type="password" placeholder="sk-or-v1-…" autocomplete="off"></div>
+        <div class="ddk-field"><span>모델</span><input id="ddk_or_model" class="ddk-in" placeholder="google/gemini-4-carbon" autocomplete="off" spellcheck="false"></div>
+        <div class="ddk-btns"><div role="button" tabindex="0" class="ddk-btn rose" id="ddk_or_connect">오픈라우터로 연결</div><a class="ddk-btn" href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">키 만들기</a></div>
+        <div class="ddk-out" id="ddk_or_out"></div>
+      </div>
+
       <div class="ddk-h">비용</div>
       <p class="ddk-lead" id="ddk_noflex_note" style="margin-top:0 !important"></p>
-      <div class="ddk-btns" style="margin:0 0 8px !important"><button type="button" class="ddk-btn rose" id="ddk_flex_off" style="display:none">남아 있는 Flex 줄 빼기</button></div>
-      <div class="ddk-toggle" id="ddk_flex_card"><div><strong>Flex</strong><small id="ddk_flex_note"></small></div><button type="button" class="ddk-switch" id="ddk_flex" role="switch" aria-label="Flex"></button></div>
-      <div class="ddk-toggle" style="margin-top:8px !important"><div><strong>입력창 위 한 줄 바</strong><small>Flex · 추론 강도를 바로 바꾸고, 방금 턴의 토큰과 지난 시간을 보여 줘요.</small></div><button type="button" class="ddk-switch" id="ddk_bar_on" role="switch" aria-label="한 줄 바"></button></div>
+      <div class="ddk-btns" style="margin:0 0 8px !important"><div role="button" tabindex="0" class="ddk-btn rose ddk-hide" id="ddk_flex_off">남아 있는 Flex 줄 빼기</div></div>
+      <div class="ddk-toggle" id="ddk_flex_card"><div><strong>Flex</strong><small id="ddk_flex_note"></small></div><div role="button" tabindex="0" class="ddk-switch" id="ddk_flex" aria-label="Flex"></div></div>
+      <div class="ddk-toggle" style="margin-top:8px !important"><div><strong>입력창 위 한 줄 바</strong><small>Flex · 추론 강도를 바로 바꾸고, 방금 턴의 토큰과 지난 시간을 보여 줘요.</small></div><div role="button" tabindex="0" class="ddk-switch" id="ddk_bar_on" role="switch" aria-label="한 줄 바"></div></div>
       <div class="ddk-h">값 <small>달러 · 100만 토큰당</small></div>
       <p class="ddk-lead" id="ddk_price_note" style="margin-top:0 !important"></p>
       <div class="ddk-field"><span>입력</span><input id="ddk_price_in" class="ddk-in ddk-price" data-k="in" inputmode="decimal" autocomplete="off"></div>
@@ -1129,15 +1140,15 @@ function panelHtml() {
       <div class="ddk-field"><span>환율</span><input id="ddk_price_rate" class="ddk-in ddk-price" data-k="rate" inputmode="decimal" placeholder="1달러에 몇 원 (적으면 원으로 보여요)" autocomplete="off"></div>
       <p class="ddk-lead">정가(Flex 아님) 값을 적어요. Flex 로 나간 요청은 절반으로 셈해요.</p>
       <div class="ddk-h">추론 강도</div>
-      <div class="ddk-seg" id="ddk_effort">${EFFORTS.map(([v, n]) => `<button type="button" data-v="${v}">${n}</button>`).join('')}</div>
+      <div class="ddk-seg" id="ddk_effort">${EFFORTS.map(([v, n]) => `<div role="button" tabindex="0" data-v="${v}">${n}</div>`).join('')}</div>
       <p class="ddk-lead">생각한 양도 출력 토큰으로 값이 매겨져요. low 를 권하고, 답이 얕으면 올려요. Custom 연결에서는 실리태번이 이 값을 안 보내는 모델이 많아서 추가 본문에 직접 적어요.</p>
     </div>
 
     <div class="ddk-pane" data-pane="diag">
       <p class="ddk-lead" style="margin-top:0 !important">캐시는 지난번과 앞부분이 글자 하나까지 같을 때 그 부분만 싸게 쳐 줘요. 실리태번이 보내는 요청을 전부 읽어서 어디서부터 달라지는지 찾아요. 번역 · 요약 · 삽화 확장이 따로 보내는 것도 같이 봐요.</p>
-      <div class="ddk-btns" style="margin-bottom:14px !important"><button type="button" class="ddk-btn" id="ddk_scan">지금 살펴보기</button></div>
+      <div class="ddk-btns" style="margin-bottom:14px !important"><div role="button" tabindex="0" class="ddk-btn" id="ddk_scan">지금 살펴보기</div></div>
       <div id="ddk_diag"></div>
-      <div class="ddk-toggle" style="margin-top:14px !important"><div><strong>옮긴 주입을 사용자 말로 보내기</strong><small>대화 가운데의 system 글을 맨 앞으로 끌어올려 합치는 연결(구글 직결 · 일부 프록시)에서는 켜야 앞이 안 바뀌어요. 딸깍 중계는 꺼 둬도 돼요.</small></div><button type="button" class="ddk-switch" id="ddk_role_user" role="switch" aria-label="사용자 말로"></button></div>
+      <div class="ddk-toggle" style="margin-top:14px !important"><div><strong>옮긴 주입을 사용자 말로 보내기</strong><small>대화 가운데의 system 글을 맨 앞으로 끌어올려 합치는 연결(구글 직결 · 일부 프록시)에서는 켜야 앞이 안 바뀌어요. 딸깍 중계는 꺼 둬도 돼요.</small></div><div role="button" tabindex="0" class="ddk-switch" id="ddk_role_user" role="switch" aria-label="사용자 말로"></div></div>
     </div>
   </div>
 </div>`;
@@ -1145,6 +1156,7 @@ function panelHtml() {
 
 function bindUi() {
     const $d = $(document);
+    $d.on('keydown', '.ddk [role="button"], .ddk-bar [role="button"]', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.click(); } });
     $d.on('click', '#ddk_head', () => $('#ddk_panel').toggleClass('is-open'));
     $d.on('click', '.ddk-tab', function () { const t = this.dataset.tab; $('.ddk-tab').each((_, el) => $(el).toggleClass('on', el.dataset.tab === t)); $('.ddk-pane').each((_, el) => $(el).toggleClass('on', el.dataset.pane === t)); if (t === 'diag') render(); });
     $d.on('click', '#ddk_all', () => oneClick());
@@ -1153,7 +1165,7 @@ function bindUi() {
     $d.on('click', '#ddk_plan_cancel', () => { $('#ddk_plan').empty(); $('#ddk_all_out').html('아무것도 안 바꿨어요.'); });
     $d.on('click', '#ddk_supa', () => supabaseGuide());
     $d.on('input change', '#custom_model_id, #model_custom_select', () => setTimeout(refreshQuick, 200));
-    $d.on('click', '#ddk_preset button', function () { settings().preset = this.dataset.v; save(); refreshQuick(); if ($('#ddk_plan').children().length) $('#ddk_plan .ddk-fix').each((_, el) => { const f = collectPlan().find(x => x.id === el.dataset.fix); if (f) { const on = preChecked(f); $(el).toggleClass('on', on).attr('aria-checked', String(on)); } }); });
+    $d.on('click', '#ddk_preset [role="button"]', function () { settings().preset = this.dataset.v; save(); refreshQuick(); if ($('#ddk_plan').children().length) $('#ddk_plan .ddk-fix').each((_, el) => { const f = collectPlan().find(x => x.id === el.dataset.fix); if (f) { const on = preChecked(f); $(el).toggleClass('on', on).attr('aria-checked', String(on)); } }); });
     $d.on('click', '#ddk_keygen', async () => { const a = new Uint8Array(18); crypto.getRandomValues(a); const key = btoa(String.fromCharCode(...a)).replace(/[+/=]/g, c => ({ '+': 'x', '/': 'k', '=': '' }[c])); $('#ddk_key').attr('type', 'text').val(key); let ok = false; try { await navigator.clipboard.writeText(key); ok = true; } catch { /* 복사가 막힌 브라우저 */ } $('#ddk_relay_out').html(`<b class="ddk-ok">암호를 만들었어요.</b> ${ok ? '복사도 해 뒀어요.' : '암호 칸의 글자를 복사해 주세요.'} 배포 화면의 <b>RELAY_KEY</b> 칸에 붙여 넣고, 배포가 끝나면 주소를 넣고 「이 중계로 연결」을 눌러요.`); });
     $d.on('click', '#ddk_bar_on', () => { const st = settings(); st.bar = st.bar === false; save(); refreshQuick(); });
     $d.on('click', '#ddk_role_user', () => { const st = settings(); st.relocRole = relocAsUser() ? 'system' : 'user'; save(); refreshQuick(); });
@@ -1164,12 +1176,11 @@ function bindUi() {
     $d.on('click', '#ddk_or_connect', () => connectOpenRouter());
     $d.on('click', '#ddk_bar [data-act="flex"]', () => { if (!isCustom()) return; setFlex(!flexOn()); refreshQuick(); });
     $d.on('click', '#ddk_bar [data-act="effort"]', () => { const order = ['low', 'medium', 'high']; const now = effortNow(); setEffort(order[(order.indexOf(now) + 1) % order.length]); refreshQuick(); });
-    $d.on('click', '#ddk_form_open', () => { formOpen = true; refreshConn(); });
-    $d.on('click', '#ddk_form_close', () => { formOpen = false; refreshConn(); });
+    $d.on('click', '#ddk_switch [role="button"]', function () { formOpen = formOpen === this.dataset.v ? null : this.dataset.v; refreshConn(); });
     $d.on('click', '#ddk_reconnect', () => { $('#api_button_openai').trigger('click'); setTimeout(refreshQuick, 2500); });
     $d.on('click', '#ddk_scan', async function () { $(this).addClass('busy'); $('#ddk_diag').html('<div class="ddk-empty">살펴보는 중…</div>'); await scanNow(); $(this).removeClass('busy'); render(); refreshQuick(); });
-    $d.on('click', '#ddk_flex', function () { if ($(this).prop('disabled')) return; setFlex(!flexOn()); refreshQuick(); });
-    $d.on('click', '#ddk_effort button', function () { setEffort(this.dataset.v); refreshQuick(); });
+    $d.on('click', '#ddk_flex', function () { if ($(this).hasClass('is-off')) return; setFlex(!flexOn()); refreshQuick(); });
+    $d.on('click', '#ddk_effort [role="button"]', function () { setEffort(this.dataset.v); refreshQuick(); });
     $d.on('click', '.ddk-fix', function () {
         const on = !$(this).hasClass('on'); $(this).toggleClass('on', on).attr('aria-checked', String(on));
         // 같은 항목을 고치는 길(통째로 내리기 · 줄만 떼기 · pick 으로 바꾸기)은 하나만
