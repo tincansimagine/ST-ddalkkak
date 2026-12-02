@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.7';
+const VERSION = '0.1.8';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -1105,7 +1105,7 @@ function render() {
 function panelHtml() {
     return `
 <div id="ddk_panel" class="ddk" data-paper="dark">
-  <div class="ddk-head" id="ddk_head"><i class="ddk-mark"></i><span class="ddk-brand"><small>DDALKKAK</small><span>딸깍</span></span><span class="ddk-head-state" id="ddk_head_state"></span><i class="ddk-chev"></i></div>
+  <div class="ddk-head" id="ddk_head"><i class="ddk-mark"></i><span class="ddk-brand"><small>DDALKKAK</small><span>딸깍 <em class="ddk-ver">v${VERSION}</em></span></span><span class="ddk-head-state" id="ddk_head_state"></span><i class="ddk-chev"></i></div>
   <div class="ddk-body">
     <div class="ddk-tabs"><div role="button" tabindex="0" class="ddk-tab on" data-tab="home">한 번에</div><div role="button" tabindex="0" class="ddk-tab" data-tab="conn">연결 · 비용</div><div role="button" tabindex="0" class="ddk-tab" data-tab="diag">캐시 진단</div></div>
 
