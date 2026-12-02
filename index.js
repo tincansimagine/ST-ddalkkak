@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.5';
+const VERSION = '0.1.6';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -1023,7 +1023,7 @@ function changedHtml(list, total) {
     if (!list.length) return '<div class="ddk-item ok">대화가 늘어난 것 말고는 달라진 게 없어요.</div>';
     return list.map(c => {
         const deep = c.where === 'inchat' && (c.depth ?? 0) >= 4;
-        const note = c.where === 'before' ? `<p class="ddk-hint ddk-bad">이 자리부터 뒤는 전부 캐시에서 빠져요.${c.tag.ext ? ' 이 확장의 설정에서 주입 위치를 「채팅 내(In-chat)」로 바꾸거나, 아래 「고칠 것」에서 옮겨 보내기를 골라요.' : ''}</p>` : deep ? `<p class="ddk-hint ddk-warn">깊이가 깊어요. 이 뒤의 메시지 ${c.depth}개는 매번 다시 계산돼요.</p>` : '';
+        const note = c.where === 'before' ? `<p class="ddk-hint ddk-bad">이 자리부터 뒤는 전부 캐시에서 빠져요.${c.tag.ext ? ' 이 확장의 설정에서 주입 위치를 「채팅 내(In-chat)」로 바꾸거나, 아래 「고칠 것」에서 옮겨 보내기를 골라요.' : ''}</p>` : deep ? `<p class="ddk-hint ddk-warn">이 뒤에 항목이 ${c.depth}개 있어요(마지막 답 · 내 입력 · 대화 뒤에 붙는 프리셋 항목까지 센 수예요 — 확장에 적은 깊이와는 달라요). 그것들은 매번 다시 계산돼요.</p>` : '';
         return `<div class="ddk-item ${c.where === 'before' ? 'bad' : deep ? 'warn' : ''}"><div class="ddk-item-h">${whereTag(c)}<b>${esc(c.label)}</b><small>프롬프트의 ${pct(c.off / Math.max(1, total))} 지점 · ${num(c.len)}자${c.isNew ? ' · 새로 생김' : ''}${c.gone ? ' · 사라짐' : ''}</small></div>${snipHtml(c.snip)}${note}</div>`;
     }).join('');
 }
@@ -1054,9 +1054,9 @@ function render() {
         const cls = d.ratio >= 0.9 ? 'ddk-ok' : d.ratio >= 0.6 ? 'ddk-warn' : 'ddk-bad';
         html.push(`${mapBar(d)}<p class="ddk-hint">지난번에 보낸 것 중 <b class="${cls}">${pct(d.ratio)}</b>가 이번에도 앞부분 그대로였어요. 그만큼이 캐시될 수 있는 최대치예요.</p>`);
         if (d.breakLabel !== '끝까지 같음') {
-            const where = d.breakBeforeHistory ? '<span class="ddk-tag bad">대화 기록보다 앞</span>' : d.breakInj ? '<span class="ddk-tag ok">대화 끝 쪽</span>' : d.tailBreak ? '<span class="ddk-tag ok">대화 맨 끝</span>' : '<span class="ddk-tag">대화 기록 가운데</span>';
-            const extra = d.breakInj ? `<p class="ddk-hint">대화 속 깊이 ${d.breakInj.depth}에 들어가는 주입(${esc(d.breakInj.keys.map(extName).join(' + '))})이 턴마다 한 칸씩 밀려서, 그 뒤 메시지 ${d.breakInj.depth}개는 매번 다시 계산돼요. 깊이를 얕게 하면 줄어요.</p>` : (d.breakInHistory && !d.tailBreak ? '<p class="ddk-hint ddk-warn">옛 메시지가 바뀌었어요. 메시지를 고쳤거나, 메시지가 숨겨졌거나(요약 확장의 자동 숨김), 정규식 · 번역이 옛 메시지를 다시 손댄 경우예요.</p>' : '');
-            html.push(`<div class="ddk-item ${d.breakBeforeHistory ? 'bad' : d.breakInj || d.tailBreak ? 'ok' : 'warn'}"><div class="ddk-item-h">${where}<b>처음 달라진 곳</b><small>${esc(d.breakLabel)}</small></div>${d.inside ? snipHtml(d.inside) : ''}${extra}</div>`);
+            const where = d.breakInj ? '<span class="ddk-tag ok">대화 끝 쪽</span>' : d.breakBeforeHistory ? '<span class="ddk-tag bad">대화 기록보다 앞</span>' : d.tailBreak ? '<span class="ddk-tag ok">대화 맨 끝</span>' : '<span class="ddk-tag">대화 기록 가운데</span>';
+            const extra = d.breakInj ? `<p class="ddk-hint">대화 끝 쪽에 끼어 들어가는 주입(${esc(d.breakInj.keys.map(extName).join(' + '))})이 턴마다 뒤로 옮겨 가요. 그래서 지난번에 그 뒤에 있던 항목 ${d.breakInj.depth}개(마지막 답 · 내 입력 · 대화 뒤에 붙는 프리셋 항목)는 이번에 다시 계산돼요. 확장의 주입 깊이가 이미 1이면 <b>더 줄일 수 없는 몫</b>이에요 — 답이 길수록, 대화 뒤에 붙는 프리셋 항목이 클수록 이 몫이 커져요.</p>` : (d.breakInHistory && !d.tailBreak ? '<p class="ddk-hint ddk-warn">옛 메시지가 바뀌었어요. 메시지를 고쳤거나, 메시지가 숨겨졌거나(요약 확장의 자동 숨김), 정규식 · 번역이 옛 메시지를 다시 손댄 경우예요.</p>' : '');
+            html.push(`<div class="ddk-item ${d.breakInj || d.tailBreak ? 'ok' : d.breakBeforeHistory ? 'bad' : 'warn'}"><div class="ddk-item-h">${where}<b>처음 달라진 곳</b><small>${esc(d.breakLabel)}</small></div>${d.inside ? snipHtml(d.inside) : ''}${extra}</div>`);
         }
         if (d.slide) html.push(`<div class="ddk-item bad"><div class="ddk-item-h"><span class="ddk-tag bad">컨텍스트 꽉 참</span><b>맨 앞 메시지가 ${d.slide}개 잘려 나갔어요</b></div><p class="ddk-hint">컨텍스트 크기에 닿아서, 턴마다 가장 오래된 메시지가 빠져요. 그러면 대화 기록 전체가 한 칸씩 당겨져서 매번 다시 계산돼요. 옛 메시지를 한꺼번에 숨기거나(아래 「고칠 것」), 요약 확장으로 옛 대화를 줄이면 풀려요.</p></div>`);
         if (d.wi && (d.wi.on.length || d.wi.off.length)) html.push(`<div class="ddk-item warn"><div class="ddk-item-h"><span class="ddk-tag">로어북</span><b>키워드 로어북이 켜졌다 꺼졌어요</b></div><p class="ddk-hint">${d.wi.on.length ? `이번에 켜짐: ${d.wi.on.map(e => esc(e.name)).join(', ')}` : ''}${d.wi.on.length && d.wi.off.length ? ' · ' : ''}${d.wi.off.length ? `이번에 꺼짐: ${d.wi.off.map(e => esc(e.name)).join(', ')}` : ''}</p><p class="ddk-hint">이 항목들은 캐릭터 설명 · 예시 대화 앞뒤(대화 기록보다 앞)에 들어가서, 켜지고 꺼질 때마다 그 뒤가 전부 다시 계산돼요. 로어북에서 이 항목의 위치를 「@D(깊이 지정)」로 바꾸면 대화 속으로 들어가서 앞이 안 흔들려요. 늘 켜 둘 항목(파란 불)은 그대로 둬도 돼요.</p></div>`);
