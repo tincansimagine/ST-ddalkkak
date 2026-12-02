@@ -5,7 +5,7 @@
     "optional": [],
     "js": "index.js",
     "author": "tincansimagine",
-    "version": "0.1.14",
+    "version": "0.1.15",
     "homePage": "https://github.com/tincansimagine/ST-ddalkkak",
     "generate_interceptor": "ddkRelocate"
 }

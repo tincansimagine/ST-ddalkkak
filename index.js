@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.14';
+const VERSION = '0.1.15';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -1045,7 +1045,7 @@ function render() {
     if (c.mainApi !== 'openai') { box.html('<div class="ddk-empty">Chat Completion 연결에서만 진단해요.</div>'); return; }
 
     // 방금 턴 판정
-    { const lv = [...S.mains].reverse().find(x => x.chatId === c.chatId && x.verdict); if (lv) { const vd = VERDICT[lv.verdict]; html.push(`<div class="ddk-h">방금 턴</div><div class="ddk-item ${vd[1]}"><div class="ddk-item-h"><span class="ddk-tag ${vd[1] === 'warn' ? '' : vd[1]}">캐시 ${vd[0]}</span><b>${esc(vd[2])}</b></div><p class="ddk-hint">실제로 캐시된 비율 ${pct(lv.usage.cached / lv.usage.prompt)}${lv.expectShare != null ? ` · 프롬프트로 보면 맞았어야 할 비율 ${pct(lv.expectShare)}` : ''}${lv.lostUsd ? ` · 안 맞아서 더 낸 값 ${money(lv.lostUsd)}` : ''}${lv.verdict === 'prompt' && lv.breakLabel ? `<br>바뀐 곳: ${esc(lv.breakLabel)}` : ''}</p></div>`); } }
+    { const lv = [...S.mains].reverse().find(x => x.chatId === c.chatId && x.verdict); if (lv) { const vd = VERDICT[lv.verdict]; html.push(`<div class="ddk-h">방금 턴</div><div class="ddk-item ${vd[1]}"><div class="ddk-item-h"><span class="ddk-tag ${vd[1] === 'warn' ? '' : vd[1]}">캐시 ${vd[0]}</span><b>${esc(vd[2])}</b></div><p class="ddk-hint">실제로 캐시된 비율 ${pct(lv.usage.cached / lv.usage.prompt)}${lv.expectShare != null ? ` · 프롬프트로 보면 맞았어야 할 비율 ${pct(lv.expectShare)}` : ''}${lv.lostUsd ? ` · 안 맞아서 더 낸 값 ${money(lv.lostUsd)}` : ''}${lv.prevDone && lv.t > lv.prevDone ? (g => ` · 지난 답이 끝나고 ${g >= 60 ? Math.floor(g / 60) + '분 ' : ''}${g % 60}초 뒤에 보냄`)(Math.round((lv.t - lv.prevDone) / 1000)) : ''}${lv.verdict === 'prompt' && lv.breakLabel ? `<br>바뀐 곳: ${esc(lv.breakLabel)}` : ''}</p></div>`); } }
     // 실제 적중률
     const used = S.mains.filter(r => r.usage && r.usage.prompt);
     if (used.length) {
