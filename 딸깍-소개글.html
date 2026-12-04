@@ -1,0 +1,433 @@
+<b><span style="background-color: rgb(255, 215, 0);"><span style="font-size: 15px;">메모리아 쓰는 깡들은 같이 쓰면 캐시가 훨씬 잘 맞아 (아래 04)</span></span></b><br><br><b>+) 지금 v0.1.15. 캐시가 "왜 안 맞았는지"를 턴마다 가려 주는 데까지 왔어. 아직 0.1이라 이상한 거 있으면 댓글로 알려 줘</b><div><br></div><div>공들여 만든 자료라<span style="font-size: 0.875rem;">&nbsp;외부 소개까지는 괜찮은데 소개 이상은 x 자세한 건 라이선스 파일 참고해주라</span></div><div><p><br></p>
+
+<style>
+.dk, .dk * { box-sizing: border-box !important; }
+.dk {
+  --ink: #3f4148 !important; --dim: #686b75 !important; --faint: #aeb1b9 !important;
+  --paper: #f4f6f8 !important; --card: #ffffff !important; --tint: #eef1f4 !important;
+  --line: #e1e5ea !important; --line2: #cfd5dc !important;
+  --key: #4f8fd6 !important; --key-ink: #2c5f99 !important; --key-soft: #e6f0fb !important;
+  --ok: #24765a !important; --ok-soft: #e5f3ec !important; --ok-dot: #4fae86 !important;
+  --warn: #8d560a !important; --warn-soft: #fcf1dd !important;
+  --bad: #a83a3a !important; --bad-soft: #fbe7e7 !important;
+  max-width: 720px !important; width: 100% !important; margin: 0 auto !important; padding: 30px 16px 36px !important;
+  background: var(--paper) !important; color: var(--ink) !important;
+  font-family: 'Pretendard', 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 15px !important; line-height: 1.75 !important; letter-spacing: -0.01em !important; text-align: left !important;
+  word-break: keep-all !important; overflow-wrap: anywhere !important; -webkit-font-smoothing: antialiased !important;
+}
+.dk p, .dk h1, .dk h2, .dk h3, .dk h4, .dk ul, .dk ol, .dk li, .dk dl, .dk dt, .dk dd { margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+.dk ul, .dk ol { list-style: none !important; }
+.dk b, .dk strong { font-weight: 700 !important; color: inherit !important; }
+.dk small { font-size: 12.5px !important; }
+.dk code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; font-size: 13px !important; padding: 1px 6px !important; border-radius: 4px !important; background: var(--tint) !important; color: var(--ink) !important; white-space: nowrap !important; }
+.dk details > summary { list-style: none !important; cursor: pointer !important; }
+.dk details > summary::-webkit-details-marker { display: none !important; }
+.dk details > summary::marker { content: "" !important; }
+
+.dk .dk-hero { padding: 0 0 26px !important; margin: 0 0 28px !important; border-bottom: 1px solid var(--line2) !important; }
+.dk .dk-badges { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; margin: 0 0 14px !important; }
+.dk .dk-pill { display: inline-block !important; padding: 2px 10px !important; border-radius: 999px !important; border: 1px solid var(--line2) !important; background: var(--card) !important; color: var(--dim) !important; font-size: 12.5px !important; font-weight: 600 !important; line-height: 1.6 !important; }
+.dk .dk-pill.is-key { border-color: var(--key) !important; background: var(--key-soft) !important; color: var(--key-ink) !important; }
+.dk .dk-title { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 4px 10px !important; margin: 0 0 12px !important; font-size: 30px !important; font-weight: 800 !important; line-height: 1.2 !important; letter-spacing: -0.03em !important; }
+.dk .dk-title span { color: var(--dim) !important; font-size: 17px !important; font-weight: 600 !important; }
+.dk .dk-lede { margin: 0 0 16px !important; font-size: 16px !important; line-height: 1.8 !important; }
+.dk .dk-facts { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin: 0 0 18px !important; }
+.dk .dk-facts li { padding: 6px 12px !important; border-radius: 999px !important; background: var(--card) !important; border: 1px solid var(--line) !important; font-size: 13.5px !important; font-weight: 600 !important; line-height: 1.4 !important; }
+.dk .dk-notice { padding: 14px 16px !important; border-radius: 12px !important; background: var(--card) !important; border: 1px solid var(--line) !important; border-left: 4px solid var(--key) !important; font-size: 14px !important; }
+.dk .dk-notice p + p { margin-top: 8px !important; }
+
+.dk .dk-sec { margin: 0 0 40px !important; }
+.dk .dk-head { display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 0 6px !important; }
+.dk .dk-no { flex: none !important; display: inline-grid !important; place-items: center !important; min-width: 34px !important; height: 24px !important; padding: 0 8px !important; border-radius: 999px !important; background: var(--ink) !important; color: var(--paper) !important; font-size: 12.5px !important; font-weight: 800 !important; line-height: 1 !important; }
+.dk .dk-head h2 { font-size: 20px !important; font-weight: 800 !important; line-height: 1.35 !important; letter-spacing: -0.02em !important; }
+.dk .dk-lead { margin: 0 0 16px !important; color: var(--dim) !important; font-size: 14.5px !important; }
+.dk h3 { margin: 22px 0 8px !important; font-size: 16px !important; font-weight: 800 !important; line-height: 1.4 !important; }
+.dk .dk-note { color: var(--dim) !important; font-size: 14px !important; }
+.dk .dk-cap { margin-top: 8px !important; color: var(--dim) !important; font-size: 13.5px !important; }
+.dk .dk-gap { margin-top: 10px !important; }
+
+.dk .dk-shot { margin: 0 0 14px !important; border: 1px solid var(--line2) !important; border-radius: 14px !important; background: var(--paper) !important; }
+.dk .dk-shot-bar { display: flex !important; align-items: center !important; gap: 8px !important; padding: 9px 14px !important; border-bottom: 1px solid var(--line) !important; border-radius: 13px 13px 0 0 !important; background: var(--tint) !important; font-size: 14px !important; font-weight: 800 !important; }
+.dk .dk-shot-bar small { color: var(--dim) !important; font-weight: 600 !important; }
+.dk .dk-shot-bar .dk-chev { margin-left: auto !important; color: var(--faint) !important; }
+.dk .dk-shot-in { display: grid !important; gap: 12px !important; padding: 14px 12px 16px 10px !important; }
+.dk .dk-row { display: grid !important; grid-template-columns: 24px minmax(0, 1fr) !important; gap: 8px !important; align-items: center !important; }
+.dk .dk-n { display: inline-grid !important; place-items: center !important; width: 22px !important; height: 22px !important; border-radius: 50% !important; background: var(--key) !important; color: #fff !important; font-size: 12px !important; font-weight: 800 !important; line-height: 1 !important; font-style: normal !important; flex: none !important; }
+.dk .dk-stats { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; border: 1px solid var(--ink) !important; background: var(--card) !important; }
+.dk .dk-stats span { display: grid !important; justify-items: center !important; padding: 7px 2px 6px !important; border-right: 1px solid var(--line2) !important; color: var(--dim) !important; font-size: 11.5px !important; line-height: 1.3 !important; }
+.dk .dk-stats span:last-child { border-right: 0 !important; }
+.dk .dk-stats b { color: var(--ink) !important; font-size: 16px !important; font-weight: 800 !important; line-height: 1.25 !important; }
+.dk .dk-stats b.is-ok { color: var(--ok) !important; }
+.dk .dk-seg { display: inline-flex !important; padding: 3px !important; border-radius: 10px !important; background: #e4e9ee !important; gap: 2px !important; }
+.dk .dk-seg span { padding: 5px 12px !important; border-radius: 8px !important; color: var(--dim) !important; font-size: 13px !important; font-weight: 700 !important; line-height: 1.4 !important; }
+.dk .dk-seg span.on { background: var(--card) !important; color: var(--ink) !important; box-shadow: 0 1px 3px rgba(63, 65, 72, 0.14) !important; }
+.dk .dk-btn { display: inline-flex !important; align-items: center !important; height: 32px !important; padding: 0 14px !important; border-radius: 2px !important; background: var(--ink) !important; color: #fff !important; font-size: 13px !important; font-weight: 700 !important; line-height: 1 !important; white-space: nowrap !important; }
+.dk .dk-btn.is-ghost { background: var(--card) !important; color: var(--ink) !important; border: 1px solid var(--line2) !important; }
+.dk .dk-tabs { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; border-bottom: 1px solid var(--line2) !important; }
+.dk .dk-tabs span { display: block !important; padding: 6px 0 5px !important; margin-bottom: -1px !important; border-bottom: 2px solid transparent !important; color: var(--dim) !important; font-size: 13px !important; font-weight: 700 !important; text-align: center !important; }
+.dk .dk-tabs span.on { border-bottom-color: var(--key) !important; color: var(--ink) !important; }
+
+.dk .dk-bar { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px !important; padding: 8px 10px !important; border-radius: 10px !important; background: var(--card) !important; border: 1px solid var(--line2) !important; font-size: 12.5px !important; line-height: 1.4 !important; }
+.dk .dk-bar span { padding: 3px 9px !important; border-radius: 999px !important; background: var(--tint) !important; font-weight: 600 !important; }
+.dk .dk-bar span.is-on { background: var(--key-soft) !important; color: var(--key-ink) !important; }
+.dk .dk-bar span.is-ok { background: var(--ok-soft) !important; color: var(--ok) !important; }
+.dk .dk-bar span.is-bad { background: var(--bad-soft) !important; color: var(--bad) !important; }
+
+.dk .dk-keys { display: grid !important; gap: 8px !important; }
+.dk .dk-key { border: 1px solid var(--line) !important; border-radius: 12px !important; background: var(--card) !important; }
+.dk .dk-key > summary { display: flex !important; align-items: center !important; gap: 10px !important; min-height: 50px !important; padding: 10px 14px !important; font-size: 15px !important; font-weight: 700 !important; line-height: 1.45 !important; }
+.dk .dk-key > summary small { color: var(--dim) !important; font-weight: 500 !important; }
+.dk .dk-key > summary::after { content: "+" !important; margin-left: auto !important; padding-left: 8px !important; color: var(--key-ink) !important; font-size: 20px !important; font-weight: 500 !important; line-height: 1 !important; }
+.dk .dk-key[open] > summary::after { content: "−" !important; }
+.dk .dk-key[open] > summary { border-bottom: 1px dashed var(--line2) !important; }
+.dk .dk-key-in { padding: 12px 16px 14px !important; font-size: 14.5px !important; }
+.dk .dk-key-in p + p, .dk .dk-key-in p + .dk-dl, .dk .dk-key-in .dk-dl + p { margin-top: 8px !important; }
+.dk .dk-dl { display: grid !important; grid-template-columns: max-content minmax(0, 1fr) !important; gap: 8px 12px !important; }
+.dk .dk-dl dt { padding: 1px 8px !important; border-radius: 6px !important; background: var(--tint) !important; font-size: 13px !important; font-weight: 800 !important; line-height: 1.7 !important; align-self: start !important; white-space: nowrap !important; }
+.dk .dk-dl dd { font-size: 14.5px !important; line-height: 1.7 !important; }
+
+.dk .dk-cards { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important; gap: 10px !important; }
+.dk .dk-card { display: flex !important; flex-direction: column !important; gap: 8px !important; padding: 14px !important; border-radius: 12px !important; background: var(--card) !important; border: 1px solid var(--line) !important; }
+.dk .dk-card-h { display: flex !important; align-items: center !important; gap: 8px !important; }
+.dk .dk-card-h i { font-style: normal !important; font-size: 18px !important; line-height: 1 !important; }
+.dk .dk-card-h b { font-size: 15.5px !important; line-height: 1.4 !important; }
+.dk .dk-card-h small { margin-left: auto !important; padding: 0 8px !important; border-radius: 999px !important; background: var(--tint) !important; color: var(--dim) !important; font-weight: 600 !important; line-height: 1.8 !important; white-space: nowrap !important; }
+.dk .dk-card > p { color: var(--dim) !important; font-size: 14px !important; line-height: 1.65 !important; }
+.dk .dk-slip { margin-top: auto !important; padding: 10px 12px !important; border-radius: 8px !important; background: var(--paper) !important; border-left: 3px solid var(--key) !important; font-size: 13.5px !important; line-height: 1.7 !important; }
+.dk .dk-slip > div + div { margin-top: 4px !important; }
+.dk .dk-k { display: inline-block !important; margin-right: 6px !important; padding: 0 6px !important; border-radius: 4px !important; background: var(--card) !important; border: 1px solid var(--line2) !important; color: var(--dim) !important; font-size: 11.5px !important; font-weight: 700 !important; line-height: 1.6 !important; vertical-align: 1px !important; }
+.dk .dk-k.is-key { border-color: var(--key) !important; color: var(--key-ink) !important; }
+.dk .dk-k.is-ok { border-color: #9fd2bb !important; color: var(--ok) !important; }
+.dk .dk-k.is-warn { border-color: #e6c58f !important; color: var(--warn) !important; }
+.dk .dk-k.is-bad { border-color: #e2a5a5 !important; color: var(--bad) !important; }
+
+.dk .dk-flow { display: grid !important; gap: 0 !important; }
+.dk .dk-flow li { position: relative !important; display: grid !important; grid-template-columns: 44px minmax(0, 1fr) !important; gap: 0 12px !important; align-items: start !important; padding: 0 0 18px !important; }
+.dk .dk-flow li:last-child { padding-bottom: 0 !important; }
+.dk .dk-flow li::before { content: "" !important; position: absolute !important; left: 21px !important; top: 44px !important; bottom: 0 !important; width: 2px !important; background: var(--line2) !important; }
+.dk .dk-flow li:last-child::before { display: none !important; }
+.dk .dk-flow i { grid-row: span 2 !important; display: grid !important; place-items: center !important; width: 44px !important; height: 44px !important; border-radius: 50% !important; background: var(--card) !important; border: 1px solid var(--line2) !important; font-size: 20px !important; font-style: normal !important; line-height: 1 !important; }
+.dk .dk-flow b { padding-top: 2px !important; font-size: 15.5px !important; line-height: 1.5 !important; }
+.dk .dk-flow span { color: var(--dim) !important; font-size: 14px !important; line-height: 1.65 !important; }
+.dk .dk-flow li.is-key i { background: var(--key-soft) !important; border-color: var(--key) !important; }
+
+.dk .dk-path { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px !important; margin: 0 0 10px !important; font-size: 14px !important; }
+.dk .dk-chip { display: inline-block !important; padding: 4px 10px !important; border-radius: 8px !important; background: var(--card) !important; border: 1px solid var(--line2) !important; font-size: 13.5px !important; font-weight: 700 !important; line-height: 1.4 !important; }
+.dk .dk-arr { color: var(--faint) !important; font-weight: 700 !important; }
+.dk .dk-addr { display: block !important; margin: 0 0 10px !important; padding: 12px 14px !important; border-radius: 10px !important; background: var(--ink) !important; color: #fff !important; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; font-size: 13.5px !important; line-height: 1.6 !important; word-break: break-all !important; }
+
+.dk .dk-steps { display: grid !important; gap: 10px !important; }
+.dk .dk-steps li { display: grid !important; grid-template-columns: 36px minmax(0, 1fr) !important; gap: 4px 12px !important; padding: 14px 16px 14px 14px !important; border-radius: 12px !important; background: var(--card) !important; border: 1px solid var(--line) !important; }
+.dk .dk-steps .dk-big { grid-row: span 2 !important; display: grid !important; place-items: center !important; width: 36px !important; height: 36px !important; border-radius: 50% !important; background: var(--ink) !important; color: var(--paper) !important; font-size: 16px !important; font-weight: 800 !important; line-height: 1 !important; }
+.dk .dk-steps b { padding-top: 5px !important; font-size: 15.5px !important; line-height: 1.5 !important; }
+.dk .dk-steps p { color: var(--dim) !important; font-size: 14px !important; line-height: 1.7 !important; }
+.dk .dk-mini { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 8px !important; margin-top: 8px !important; padding: 10px 12px !important; border-radius: 10px !important; background: var(--paper) !important; border: 1px dashed var(--line2) !important; font-size: 13px !important; }
+
+.dk .dk-tip, .dk .dk-warn { margin: 14px 0 0 !important; padding: 12px 14px !important; border-radius: 10px !important; font-size: 14px !important; line-height: 1.75 !important; }
+.dk .dk-tip { background: var(--key-soft) !important; }
+.dk .dk-warn { background: var(--warn-soft) !important; }
+.dk .dk-tip > b:first-child, .dk .dk-warn > b:first-child { display: inline-block !important; margin-right: 6px !important; padding: 0 7px !important; border-radius: 5px !important; color: #fff !important; font-size: 12px !important; font-weight: 800 !important; line-height: 1.8 !important; vertical-align: 1px !important; }
+.dk .dk-tip > b:first-child { background: var(--key-ink) !important; }
+.dk .dk-warn > b:first-child { background: var(--warn) !important; }
+
+.dk .dk-find { border-radius: 12px !important; background: var(--card) !important; border: 1px solid var(--line2) !important; }
+.dk .dk-find + .dk-find { margin-top: 8px !important; }
+.dk .dk-find-h { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 6px 8px !important; padding: 10px 14px !important; border-bottom: 1px solid var(--line) !important; font-size: 13px !important; }
+.dk .dk-find-h b { font-size: 14.5px !important; }
+.dk .dk-find-h .dk-k { margin: 0 !important; }
+.dk .dk-find-h input { margin: 0 !important; }
+.dk .dk-find-b { display: grid !important; gap: 6px !important; padding: 12px 14px !important; font-size: 14px !important; line-height: 1.7 !important; }
+.dk .dk-find-b > div { display: grid !important; grid-template-columns: 64px minmax(0, 1fr) !important; gap: 8px !important; }
+.dk .dk-find-b > div > span { color: var(--dim) !important; font-size: 12px !important; font-weight: 800 !important; line-height: 1.9 !important; }
+
+.dk .dk-list li { position: relative !important; padding: 9px 0 9px 16px !important; border-top: 1px solid var(--line) !important; font-size: 14.5px !important; line-height: 1.7 !important; }
+.dk .dk-list li:first-child { border-top: 0 !important; }
+.dk .dk-list li::before { content: "" !important; position: absolute !important; left: 2px !important; top: 19px !important; width: 6px !important; height: 6px !important; border-radius: 50% !important; background: var(--key) !important; }
+.dk .dk-list li > b:first-child { margin-right: 6px !important; }
+
+.dk .dk-verdicts { display: grid !important; gap: 6px !important; }
+.dk .dk-verdicts > div { display: grid !important; grid-template-columns: 108px minmax(0, 1fr) !important; gap: 10px !important; padding: 9px 12px !important; border-radius: 10px !important; background: var(--card) !important; border: 1px solid var(--line) !important; font-size: 14px !important; line-height: 1.65 !important; }
+.dk .dk-verdicts > div > b { align-self: start !important; padding: 0 6px !important; border-radius: 5px !important; font-size: 12.5px !important; font-weight: 800 !important; line-height: 1.9 !important; text-align: center !important; background: var(--tint) !important; }
+.dk .dk-verdicts .ok > b { background: var(--ok-soft) !important; color: var(--ok) !important; }
+.dk .dk-verdicts .bad > b { background: var(--bad-soft) !important; color: var(--bad) !important; }
+.dk .dk-verdicts .warn > b { background: var(--warn-soft) !important; color: var(--warn) !important; }
+.dk .dk-verdicts small { display: block !important; color: var(--dim) !important; }
+
+.dk .dk-tri { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important; gap: 8px !important; }
+.dk .dk-tri > div { padding: 12px 14px !important; border-radius: 12px !important; background: var(--card) !important; border: 1px solid var(--line) !important; }
+.dk .dk-tri > div.on { border-color: var(--key) !important; box-shadow: inset 0 0 0 1px var(--key) !important; }
+.dk .dk-tri h4 { margin: 0 0 4px !important; font-size: 15px !important; font-weight: 800 !important; }
+.dk .dk-tri p { color: var(--dim) !important; font-size: 13.5px !important; line-height: 1.65 !important; }
+
+.dk .dk-faq { border-radius: 12px !important; background: var(--card) !important; border: 1px solid var(--line) !important; }
+.dk .dk-faq + .dk-faq { margin-top: 8px !important; }
+.dk .dk-faq > summary { display: flex !important; align-items: flex-start !important; gap: 10px !important; padding: 13px 14px !important; font-size: 15px !important; font-weight: 700 !important; line-height: 1.55 !important; }
+.dk .dk-faq > summary::before { content: "Q" !important; flex: none !important; display: inline-grid !important; place-items: center !important; width: 24px !important; height: 24px !important; border-radius: 50% !important; background: var(--key-soft) !important; color: var(--key-ink) !important; font-size: 13px !important; font-weight: 800 !important; line-height: 1 !important; }
+.dk .dk-faq > summary::after { content: "+" !important; margin-left: auto !important; padding-left: 8px !important; color: var(--key-ink) !important; font-size: 20px !important; font-weight: 500 !important; line-height: 1.1 !important; }
+.dk .dk-faq[open] > summary::after { content: "−" !important; }
+.dk .dk-faq-a { padding: 0 16px 14px 48px !important; font-size: 14.5px !important; line-height: 1.75 !important; }
+.dk .dk-faq-a ol { display: grid !important; gap: 6px !important; }
+.dk .dk-faq-a ol li { display: grid !important; grid-template-columns: 20px minmax(0, 1fr) !important; gap: 6px !important; }
+.dk .dk-faq-a ol li > i { font-style: normal !important; color: var(--key-ink) !important; font-weight: 800 !important; }
+
+.dk .dk-log { border-radius: 12px !important; background: var(--card) !important; border: 1px solid var(--line) !important; }
+.dk .dk-log > summary { display: flex !important; align-items: center !important; gap: 10px !important; min-height: 50px !important; padding: 10px 14px !important; font-size: 15px !important; font-weight: 700 !important; }
+.dk .dk-log > summary::after { content: "+" !important; margin-left: auto !important; color: var(--key-ink) !important; font-size: 20px !important; font-weight: 500 !important; line-height: 1 !important; }
+.dk .dk-log[open] > summary::after { content: "−" !important; }
+.dk .dk-log-in { padding: 0 16px 12px !important; }
+
+.dk .dk-outro { margin-top: 8px !important; padding: 18px 16px !important; border-radius: 12px !important; background: var(--card) !important; border: 1px solid var(--line) !important; text-align: center !important; color: var(--dim) !important; font-size: 14px !important; line-height: 1.75 !important; }
+.dk .dk-outro b { color: var(--ink) !important; }
+
+@media (min-width: 600px) {
+  .dk { padding: 36px 28px 40px !important; }
+  .dk .dk-title { font-size: 34px !important; }
+  .dk .dk-flow { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .dk .dk-flow li { grid-template-columns: 1fr !important; justify-items: center !important; text-align: center !important; padding: 0 !important; }
+  .dk .dk-flow li::before { left: calc(50% + 30px) !important; right: calc(-50% + 30px) !important; top: 21px !important; bottom: auto !important; width: auto !important; height: 2px !important; }
+  .dk .dk-flow i { grid-row: auto !important; margin-bottom: 8px !important; }
+  .dk .dk-faq-a { padding-left: 50px !important; }
+}
+</style>
+
+<article class="dk">
+
+  <header class="dk-hero">
+    <div class="dk-badges"><span class="dk-pill is-key">실리태번 확장</span><span class="dk-pill">v0.1.15</span><span class="dk-pill">Chat Completion 전용</span></div>
+    <h1 class="dk-title">딸깍<span>중계 · Flex · 캐시 한 번에</span></h1>
+    <p class="dk-lede">API 값 아끼는 데 필요한 걸 <b>한 화면에</b> 모았어. 중계 연결, 반값 티어(Flex), 추론 강도, 그리고 <b>프롬프트 캐시가 왜 깨지는지</b> 턴마다 짚어 주는 진단까지.</p>
+    <ul class="dk-facts">
+      <li>🖱️ 단추 하나로 살펴보고 고르기</li>
+      <li>🧊 캐시 깨진 자리 · 범인 이름까지</li>
+      <li>💸 방금 턴 값 · 아낀 값</li>
+      <li>🏠 요청은 읽기만, 밖으로 안 보냄</li>
+    </ul>
+    <div class="dk-notice">
+      <p><b>이런 깡들한테 맞아.</b> "캐시가 된다는데 왜 나는 0%지?", "리롤할 때만 캐시가 맞아", "Flex 켰는데 진짜 반값으로 나갔나?", "한 턴에 얼마 나가는 거야?" — 이걸 하나하나 찾아보는 대신 딸깍 누르면 돼.</p>
+      <p>처음 쓰면 <b>08 설치</b> → <b>09 처음 쓰는 순서</b>만 봐도 돼. 캐시가 궁금하면 <b>03</b>, 메모리아 같이 쓰면 <b>04</b>.</p>
+    </div>
+  </header>
+
+  <section class="dk-sec">
+    <div class="dk-head"><span class="dk-no">01</span><h2>패널 한눈에</h2></div>
+    <p class="dk-lead">확장 탭에서 딸깍을 열면 이렇게 생겼어. 번호 칸을 누르면 설명이 펼쳐져.</p>
+    <div class="dk-shot">
+      <div class="dk-shot-bar">🖱️ 딸깍 <small>v0.1.15</small><span class="dk-chev">▾</span></div>
+      <div class="dk-shot-in">
+        <div class="dk-row"><i class="dk-n">1</i><div class="dk-stats"><span><b>중계</b>지금 연결</span><span><b class="is-ok">켬</b>Flex</span><span><b>low</b>추론 강도</span><span><b class="is-ok">92%</b>캐시 적중</span></div></div>
+        <div class="dk-row"><i class="dk-n">2</i><div class="dk-seg"><span>맛 보존</span><span class="on">균형</span><span>최대 절약</span></div></div>
+        <div class="dk-row"><i class="dk-n">3</i><div><span class="dk-btn">한 번에 맞추기</span> <span class="dk-btn is-ghost">바꾼 것 되돌리기</span></div></div>
+        <div class="dk-row"><i class="dk-n">4</i><div class="dk-tabs"><span class="on">한 번에</span><span>연결 · 비용</span><span>캐시 진단</span></div></div>
+      </div>
+    </div>
+    <p class="dk-note">그리고 입력창 바로 위에 한 줄 바가 붙어.</p>
+    <div class="dk-bar dk-gap"><span class="is-on">Flex</span><span class="is-on">추론 low</span><span>지난 답 뒤 0:42</span><span class="is-ok">입력 38.2k (캐시 94%) · 생각 1.1k · 답 0.9k</span><span>방금 $0.021</span><span>다음 ~$0.020</span></div>
+
+    <div class="dk-keys dk-gap">
+      <details class="dk-key" open=""><summary><i class="dk-n">1</i>네 칸<small>지금 상태</small></summary><div>
+        <div class="dk-key-in"><p>지금 어디로 연결돼 있는지, Flex 가 켜졌는지, 추론 강도가 뭔지, 캐시가 얼마나 맞는지. 캐시 칸은 응답에 실제로 적혀 온 값이면 「캐시 적중」, 아직 답을 안 받았으면 「캐시 예상」으로 떠. 90% 넘으면 초록, 60% 밑이면 빨강.</p></div>
+      </div></details>
+      <details class="dk-key" open=""><summary><i class="dk-n">2</i>맛 보존 · 균형 · 최대 절약<small>처음에 골라 둘 것</small></summary><div>
+        <div class="dk-key-in">
+          <dl class="dk-dl">
+            <dt>맛 보존</dt><dd>Flex 와, 답 맛이 그대로인 것만 골라 둬. 추론 강도는 안 건드려.</dd>
+            <dt>균형</dt><dd>Flex · 추론 low 와, 맛이 그대로이거나 조금만 달라지는 안전한 것.</dd>
+            <dt>최대 절약</dt><dd>프리셋 뼈대 항목 옮기기만 빼고 다 골라 둬. 맛이 달라질 수 있어.</dd>
+          </dl>
+          <p>여기서 고르는 건 "처음에 체크해 둘 것"뿐이야. 실제로 바꾸는 건 아래 단추를 누르고 체크한 것만.</p>
+        </div>
+      </div></details>
+      <details class="dk-key" open=""><summary><i class="dk-n">3</i>한 번에 맞추기<small>먼저 살펴보기만</small></summary><div>
+        <div class="dk-key-in"><p>누르면 <b>아무것도 안 바꾸고</b> 살펴보기만 해. 찾은 것마다 문제 · 바꾸면 어떻게 되는지 · 맛이 달라지는 정도를 보여 주고, 체크한 것만 적용해. 적용한 건 「바꾼 것 되돌리기」로 한 번에 돌려.</p><p>답을 두세 번 받은 뒤 한 번 더 누르면 턴마다 바뀌는 것(요약 · 트래커 같은 확장)까지 잡아.</p></div>
+      </div></details>
+      <details class="dk-key" open=""><summary><i class="dk-n">4</i>탭 셋</summary><div>
+        <div class="dk-key-in">
+          <dl class="dk-dl">
+            <dt>한 번에</dt><dd>위 네 칸 · 세 갈래 · 한 번에 맞추기. 평소엔 여기만 봐도 돼.</dd>
+            <dt>연결 · 비용</dt><dd>중계 · 오픈라우터 연결, Flex · 추론 강도 스위치, 모델 값 적기, 아낀 값.</dd>
+            <dt>캐시 진단</dt><dd>방금 턴 판정, 지난 답과 처음 달라진 곳, 매 턴 바뀌는 값, 따로 나간 요청.</dd>
+          </dl>
+        </div>
+      </div></details>
+    </div>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-head"><span class="dk-no">02</span><h2>할 줄 아는 것</h2></div>
+    <div class="dk-cards">
+      <div class="dk-card"><div class="dk-card-h"><i>🔌</i><b>연결 그대로 읽기</b><small>연결</small></div><p>API 탭에서 이미 연결해 뒀으면 그 연결을 읽어서 보여 줘. 다시 입력할 거 없어. 새로 붙이려면 중계 주소 · 암호 · 모델만 넣고 「이 중계로 연결」.</p><div class="dk-slip"><div><span class="dk-k">자동</span>Custom(OpenAI 호환)으로 바꾸고 접속까지</div></div></div>
+      <div class="dk-card"><div class="dk-card-h"><i>🛰️</i><b>중계 만들기</b><small>없으면</small></div><p>중계가 없으면 「암호 만들기」로 RELAY_KEY 를 만들고 Vercel · Cloudflare · Supabase 단추로 바로 세워. 키를 여러 개(API_1 · API_2 …) 넣으면 429 날 때 알아서 돌려 써.</p></div>
+      <div class="dk-card"><div class="dk-card-h"><i>🌐</i><b>오픈라우터 한 번에</b><small>키만</small></div><p>키만 넣으면 주소 · 모델 · Flex · 추론 low · 프롬프트 후처리까지 맞추고 접속해. 한 번 보낸 뒤 오픈라우터 활동 기록에서 Flex 로 나갔는지 확인하는 링크도 줘.</p></div>
+      <div class="dk-card"><div class="dk-card-h"><i>💸</i><b>Flex (반값 티어)</b><small>스위치 하나</small></div><p>같은 답을 반값에. 대신 붐빌 때 늦거나 429 가 날 수 있어. 모델이 Flex 를 거절하면(400 · 다른 티어로 나감) 그 모델을 기억해 두고 스위치를 도로 꺼.</p><div class="dk-slip"><div><span class="dk-k is-warn">알림</span>Flex 로 보냈는데 「standard」 티어로 나갔어요</div></div></div>
+      <div class="dk-card"><div class="dk-card-h"><i>🧠</i><b>추론 강도</b><small>생각 토큰</small></div><p>생각을 얼마나 길게 할지. 실리태번은 Custom 연결에서 OpenAI 추론 모델이 아니면 이 값을 안 보내서, 딸깍은 추가 본문에 직접 적어 보내.</p></div>
+      <div class="dk-card"><div class="dk-card-h"><i>🧾</i><b>값 보기</b><small>방금 · 다음 · 아낀 값</small></div><p>모델의 100만 토큰당 값을 적어 두면 한 줄 바에 방금 턴 값과 다음 턴 어림이 떠. 「아무것도 안 했으면 얼마 → 실제 얼마 · 캐시로 얼마 · Flex 로 얼마」를 이번 세션 · 오늘 · 전체로 쌓아.</p><div class="dk-slip"><div><span class="dk-k">미리 넣음</span>Gemini 4 Carbon (다른 모델은 직접 적기)</div></div></div>
+      <div class="dk-card"><div class="dk-card-h"><i>🔎</i><b>캐시 진단</b><small>턴마다</small></div><p>실리태번이 보내는 요청을 전부 읽어서, 지난 답과 <b>처음 달라진 자리</b>와 그게 뭔지(프리셋 항목 · 로어북 · 작가 노트 · 어느 확장) 이름을 붙여 줘. 03에 자세히.</p></div>
+      <div class="dk-card"><div class="dk-card-h"><i>📨</i><b>따로 나간 요청</b><small>숨은 값</small></div><p>번역 · 요약 · 삽화 확장이 본 답변 말고 따로 보낸 요청도 잡아서 보여 줘. "왜 생각보다 많이 나가지?"의 답이 여기 있을 때가 많아.</p></div>
+      <div class="dk-card"><div class="dk-card-h"><i>🚨</i><b>오류를 사람 말로</b><small>429 · 503 · 400</small></div><p>한도에 걸렸는지, 모델이 붐비는지, 시간 초과인지, Flex 를 안 받는 모델인지 가려서 뭘 하면 되는지 같이 알려 줘. 토큰 수가 안 온 답은 중간에 끊긴 건지 오류로 멈춘 건지도.</p></div>
+    </div>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-head"><span class="dk-no">03</span><h2>캐시 진단</h2></div>
+    <p class="dk-lead">프롬프트 캐시는 "지난번이랑 <b>앞에서부터</b> 똑같은 부분은 싸게 쳐 주는" 모델 쪽 기능이야. 앞에서 한 글자라도 바뀌면 그 뒤는 전부 정가야. 딸깍은 그 "한 글자"가 어디였는지, 누가 바꿨는지를 찾아 줘.</p>
+
+    <h3>턴마다 판정</h3>
+    <div class="dk-verdicts">
+      <div class="ok"><b>맞음</b><span>캐시가 맞았어.</span></div>
+      <div><b>첫 요청</b><span>이 대화에서 처음 보낸 거라 맞을 캐시가 없었어. 다음 턴부터 맞아.</span></div>
+      <div><b>너무 짧음</b><span>입력이 캐시가 잡히는 최소 길이보다 짧아. 대화가 쌓이면 맞기 시작해.<small>제미나이 2.5 는 2,048 · 3.x 와 4 는 4,096토큰으로 잡아 둠</small></span></div>
+      <div class="bad"><b>깨짐</b><span>내 프롬프트 앞부분이 바뀌었어. <b>바뀐 곳</b>과 그래서 <b>더 낸 값</b>을 같이 보여 주고, 고칠 수 있어.</span></div>
+      <div class="warn"><b>식음</b><span>프롬프트는 그대로인데 5분 넘게 쉬어서 캐시가 식었어.</span></div>
+      <div class="warn"><b>지역이 바뀜</b><span>중계가 이번 답을 지난번과 다른 지역에서 내보냈어. 구글 캐시는 지역마다 따로라서 빗나가. 429 로 막혀서 넘어간 경우에 생겨.</span></div>
+      <div class="warn"><b>구글 쪽 누락</b><span>프롬프트도 그대로고 금방 이어 썼는데 안 맞았어. 프롬프트로는 고칠 게 없어.</span></div>
+      <div class="bad"><b>깨짐 + 누락</b><span>뒤쪽이 바뀐 것도 있는데, 그대로였던 앞부분조차 안 잡혔어. 뒤쪽은 고칠 수 있고 앞쪽은 구글 몫이야.</span></div>
+    </div>
+    <p class="dk-cap">"방금 턴" 칸에는 실제 캐시 비율, 프롬프트로 보면 맞았어야 할 비율, 안 맞아서 더 낸 값, 지난 답 뒤 몇 초 만에 보냈는지가 같이 떠.</p>
+
+    <h3>진단 탭에 나오는 것</h3>
+    <div class="dk-find">
+      <div class="dk-find-h"><b>지난 답과 견주기</b><span class="dk-k is-bad">깨짐</span><span class="dk-k">캐시 31%</span></div>
+      <div class="dk-find-b">
+        <div><span>처음 달라진 곳</span><b>작가 노트 (깊이 4)</b></div>
+        <div><span>그 앞</span>그대로 — 메인 프롬프트 · 캐릭터 설명 · 대화 기록 앞부분</div>
+        <div><span>더 낸 값</span>$0.012</div>
+      </div>
+    </div>
+    <ul class="dk-list dk-gap">
+      <li><b>응답에 적힌 실제 값</b>실제 캐시 토큰 · 생각 토큰 · 나간 티어. Flex 로 보냈는데 다른 티어로 나가면 경고.</li>
+      <li><b>처음 달라진 자리</b>지난 답과 견줘서 처음 어긋난 곳과, 그게 프리셋 항목인지 · 로어북인지 · 작가 노트인지 · 어느 확장인지.</li>
+      <li><b>매 턴 달라지는 값</b>프리셋 · 카드 속 <code>{{random}}</code> · 시간 매크로의 자리와 내용.</li>
+      <li><b>잘려 나가는 앞 메시지</b>컨텍스트가 꽉 차서 맨 앞 메시지가 한 턴에 하나씩 빠지는 것.</li>
+      <li><b>켜졌다 꺼진 로어북</b>키워드 로어북이 이번 턴에 켜지거나 꺼졌으면 그 이름.</li>
+      <li><b>확장 · 기능이 넣는 것</b>메모리아 · 요약 확장 · ChromaDB 같은 게 어디에 뭘 넣는지.</li>
+    </ul>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-head"><span class="dk-no">04</span><h2>고칠 것에 나오는 것들</h2></div>
+    <p class="dk-lead">「한 번에 맞추기」를 누르면 지금 상황에 맞는 것만 골라서 보여 줘. 하나하나 문제 · 바꾸면 어떻게 되는지 · 맛이 달라지는 정도가 붙어.</p>
+    <div class="dk-find">
+      <div class="dk-find-h"><input type="checkbox" checked="" disabled=""><b>바뀌는 줄만 떼기</b><span class="dk-k is-ok">맛 그대로</span></div>
+      <div class="dk-find-b">
+        <div><span>문제</span>메인 프롬프트 가운데 <code>{{random}}</code> 줄 하나 때문에 그 뒤가 전부 정가로 나가요.</div>
+        <div><span>바꾸면</span>그 줄만 「딸깍 · 바뀌는 줄」 항목으로 옮기고 나머지는 제자리에 둬요.</div>
+      </div>
+    </div>
+    <ul class="dk-list dk-gap">
+      <li><b>Flex 켜기 · Flex 줄 빼기</b>정가로 나가고 있으면 켜고, 모델이 Flex 를 안 받으면 빼.</li>
+      <li><b>바뀌는 줄만 떼기</b>큰 프리셋 항목에서 랜덤 · 시각 매크로가 든 줄만 따로 옮겨. 메인 프롬프트 같은 뼈대 항목은 통째로 안 내리고 이쪽을 골라 둬.</li>
+      <li><b>통째로 내리기 / {{random}} → {{pick}}</b>같은 항목에 대한 다른 길이야. 하나만 골라. <code>{{pick}}</code>은 채팅마다 한 번 정해지면 안 바뀌어.</li>
+      <li><b>다른 확장이 앞쪽에 넣는 글</b>그 확장 설정은 안 건드리고, 보낼 때만 대화 끝 쪽으로 옮겨.</li>
+      <li><b>옛 메시지의 주석 · 생각 찌꺼기 빼기</b>대화 기록 속 캐릭터 답의 <code>&lt;!-- --&gt;</code> · <code>&lt;think&gt;</code> 조각. 채팅 원본은 그대로 두고 보낼 때만 빼. 켠 직후 한 번은 캐시가 새로 잡혀.</li>
+      <li><b>프롬프트 후처리를 반엄격으로</b>오픈라우터로 제미나이를 쓸 때, 대화 가운데의 system 글이 맨 앞으로 합쳐져 캐시가 깨지는 걸 막아.</li>
+    </ul>
+
+    <h3>메모리아 같이 쓰면</h3>
+    <p class="dk-note">메모리아가 켜져 있으면 캐시 쪽 설정도 같이 봐 줘. 메모리아 소개글 04에 적은 걸 딸깍이 대신 확인하는 거야.</p>
+    <ul class="dk-list dk-gap">
+      <li><b>고정 장부 켜기</b>전부터 쓰던 설치는 꺼져 있어. 안 바뀌는 부분은 앞에 고정, 바뀌는 부분만 최근 대화 옆에.</li>
+      <li><b>장부 깊이 → 1</b>바뀌는 장부가 끝에서 몇 번째쯤에 끼어 있으면, 턴마다 그 뒤 메시지들이 통째로 다시 계산돼.</li>
+      <li><b>「요약된 메시지는 바로 숨기기」 끄기</b>답마다 숨김 자리가 움직여서 매번 캐시가 깨져.</li>
+      <li><b>고정 장부를 끈 채라면 「채팅 내 · 깊이 1」로</b>매 턴 바뀌는 장부가 프롬프트 앞쪽에 있으면 통째로 깨져.</li>
+    </ul>
+    <div class="dk-tip"><b>TIP</b>입력창 위 바에 「캐시 깨짐」이 뜨면 그걸 눌러. 바로 살펴서 고칠 것을 보여 줘.</div>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-head"><span class="dk-no">05</span><h2>모델에 따라 달라지는 것</h2></div>
+    <ul class="dk-list">
+      <li><b>제미나이 4 계열</b>(카본 · 아르곤 · 하이드로젠 …) 버텍스에 Flex 가 없어. 지금 모델이 이 계열이면 Flex 를 안 권하고 스위치도 숨겨. 대신 캐시랑 추론 강도에 집중해.</li>
+      <li><b>오픈라우터로 붙은 연결</b>제미나이 4 계열도 Flex 를 권해. 오픈라우터는 Flex 를 Google AI Studio 쪽으로 보내거든. 값은 응답에 적혀 온 실제 값을 써.</li>
+      <li><b>그 밖의 모델</b>Flex 를 권해. 구글이 거절하면(400 또는 다른 티어) 그 모델을 기억해 두고 다시 안 권해.</li>
+    </ul>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-head"><span class="dk-no">06</span><h2>어떻게 돌아가냐면</h2></div>
+    <ol class="dk-flow">
+      <li><i>💬</i><b>보내기</b><span>평소처럼 채팅해</span></li>
+      <li><i>👀</i><b>요청 읽기</b><span>실리태번이 보내는 요청을 옆에서 읽어. 바꾸지 않고, 밖으로 안 보내</span></li>
+      <li><i>⚖️</i><b>지난 답과 견주기</b><span>처음 달라진 자리, 응답의 실제 캐시 · 티어 · 토큰</span></li>
+      <li class="is-key"><i>🖱️</i><b>딸깍</b><span>판정을 바에 띄우고, 고칠 것을 체크해 둬</span></li>
+    </ol>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-head"><span class="dk-no">07</span><h2>알아 둘 것</h2></div>
+    <ul class="dk-list">
+      <li><b>Chat Completion 연결에서만 돌아.</b> Text Completion 은 안 돼.</li>
+      <li><b>Flex · 추론 강도는</b> Custom 연결의 추가 본문(Include Body Parameters)에 <code>service_tier</code> · <code>reasoning_effort</code>로 적어. 다른 연결 종류에서는 Flex 스위치만 못 쓰고 나머지는 다 돼.</li>
+      <li><b>프리셋 뼈대 항목</b>(메인 프롬프트 · 캐릭터 설명 · 로어북 등)은 알아서 고르지 않아. 최대 절약에서도.</li>
+      <li><b>「Squash system messages」</b>를 켜면 어느 항목인지 이름을 못 붙여.</li>
+      <li><b>실제 캐시 토큰 수는</b> 연결이 알려 줄 때만 보여. 옛 판 중계면 알려 줘.</li>
+    </ul>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-head"><span class="dk-no">08</span><h2>설치</h2></div>
+    <div class="dk-path"><span class="dk-chip">확장 탭</span><span class="dk-arr">→</span><span class="dk-chip">Install extension</span><span class="dk-arr">→</span><span>아래 주소 붙여넣기</span></div>
+    <code class="dk-addr">https://github.com/tincansimagine/ST-ddalkkak.git</code>
+    <p class="dk-note">이미 쓰고 있으면 확장 탭에서 업데이트만 누르면 돼.</p>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-head"><span class="dk-no">09</span><h2>처음 쓰는 순서</h2></div>
+    <ol class="dk-steps">
+      <li><span class="dk-big">1</span><b>연결 확인</b><div><p>API 탭에서 Chat Completion 으로 연결돼 있으면 「연결 · 비용」 탭에 그대로 떠. 없으면 중계 주소나 오픈라우터 키를 넣어.</p><div class="dk-mini">연결 · 비용 › <b>지금 연결</b> ✔</div></div></li>
+      <li><span class="dk-big">2</span><b>답 두세 번 받기</b><p>견줄 게 있어야 캐시가 왜 깨지는지 보여. 평소처럼 두세 턴 채팅해.</p></li>
+      <li><span class="dk-big">3</span><b>갈래 고르고 「한 번에 맞추기」</b><p>모르겠으면 <b>균형</b>. 목록을 보고 마음에 드는 것만 체크해서 적용. 아니다 싶으면 「바꾼 것 되돌리기」.</p></li>
+      <li><span class="dk-big">4</span><b>값 적기 (선택)</b><p>쓰는 모델의 입력 · 캐시 · 출력 값을 적어 두면 방금 턴 값과 아낀 값이 보여. 캐시 칸은 비우면 입력의 10%로 셈해.</p></li>
+    </ol>
+    <div class="dk-tri dk-gap">
+      <div><h4>맛 보존</h4><p>답 맛에 손대기 싫으면. Flex 랑 티 안 나는 것만.</p></div>
+      <div class="on"><h4>균형 · 추천</h4><p>대부분 여기. Flex · 추론 low · 안전한 캐시 손질.</p></div>
+      <div><h4>최대 절약</h4><p>값이 제일 중요하면. 맛이 조금 달라질 수 있어.</p></div>
+    </div>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-head"><span class="dk-no">10</span><h2>자주 묻는 거</h2></div>
+    <details class="dk-faq" open=""><summary>리롤(다시 생성)할 때만 캐시가 맞고 새 턴은 안 맞아요</summary><div>
+      <div class="dk-faq-a"><p>리롤은 앞 요청이랑 완전히 똑같은 걸 보내니까 맞는 거야. 새 턴에 안 맞으면 앞쪽 어딘가가 바뀐 거야. 「방금 턴」 판정을 봐.</p><ol class="dk-gap"><li><i>1</i><span><b>깨짐</b>이면 「바뀐 곳」에 범인이 나와. 작가 노트 · 깊이 지정 항목 · 확장 주입인 경우가 많아. 「한 번에 맞추기」로 고쳐.</span></li><li><i>2</i><span>구글 직결이나 일부 프록시는 대화 가운데의 system 글을 맨 앞으로 끌어올려 합쳐. 그래서 끝에 넣은 글이 사실은 맨 앞을 바꾸고 있는 거야. 「연결 · 비용」 탭의 <b>「옮긴 주입을 사용자 말로 보내기」</b>를 켜. 딸깍 중계는 꺼 둬도 돼.</span></li><li><i>3</i><span><b>너무 짧음</b>이면 새 챗이라 그래. 대화가 쌓이면 맞아.</span></li><li><i>4</i><span><b>구글 쪽 누락</b>이면 프롬프트는 멀쩡한 거야. 프롬프트로 고칠 건 없어.</span></li></ol></div>
+    </div></details>
+    <details class="dk-faq" open=""><summary>캐시 칸이 늘 0% 거나 — 로 떠요</summary><div>
+      <div class="dk-faq-a">연결이 캐시 토큰 수를 안 알려 주면 셀 수가 없어. 딸깍 중계를 쓰면 최신판으로 다시 배포해 줘. 스트리밍을 켠 채라면 연결에 따라 마지막 조각에만 토큰 수가 오는데, 딸깍이 그걸 못 받으면 진단 탭에 알려 줘.</div>
+    </div></details>
+    <details class="dk-faq" open=""><summary>Flex 켰는데 진짜 반값으로 나갔는지 어떻게 알아요?</summary><div>
+      <div class="dk-faq-a">응답에 적혀 온 티어를 진단 탭에 보여 줘. Flex 로 보냈는데 다른 티어로 나가면 바로 알림이 떠. 오픈라우터는 활동 기록에서도 확인할 수 있어.</div>
+    </div></details>
+    <details class="dk-faq" open=""><summary>429 가 자주 나요</summary><div>
+      <div class="dk-faq-a">Flex 는 붐빌 때 429 가 더 잦아. 중계에 다른 프로젝트 키(API_2 · API_3)를 더 넣으면 알아서 돌려 써. 다만 다른 지역으로 넘어간 답은 캐시가 빗나가(판정 「지역이 바뀜」).</div>
+    </div></details>
+    <details class="dk-faq" open=""><summary>제미나이 4 인데 Flex 스위치가 없어요</summary><div>
+      <div class="dk-faq-a">버텍스에 제미나이 4 Flex 가 없어서 숨긴 거야. Flex 를 쓰고 싶으면 오픈라우터로 붙여. 오픈라우터는 AI Studio 쪽으로 보내서 Flex 가 돼.</div>
+    </div></details>
+    <details class="dk-faq" open=""><summary>내 API 키나 채팅이 어디로 나가요?</summary><div>
+      <div class="dk-faq-a">안 나가. 딸깍은 실리태번이 보내는 요청을 옆에서 읽기만 하고, 다른 곳으로 보내지 않아. 중계를 쓰면 그건 네가 세운 중계로 가는 거고.</div>
+    </div></details>
+    <details class="dk-faq" open=""><summary>적용했는데 답 맛이 이상해졌어요</summary><div>
+      <div class="dk-faq-a">「바꾼 것 되돌리기」 한 번이면 전부 돌아가. 그다음 「맛 보존」으로 다시 골라 봐.</div>
+    </div></details>
+  </section>
+
+  <section class="dk-sec">
+    <div class="dk-head"><span class="dk-no">11</span><h2>최근에 바뀐 것</h2></div>
+    <details class="dk-log" open=""><summary><span class="dk-pill is-key">v0.1</span>처음 나온 뒤로</summary><div>
+      <div class="dk-log-in"><ul class="dk-list">
+        <li><b>v0.1.15</b>방금 턴에 지난 답 뒤 몇 초 만에 보냈는지 표시.</li>
+        <li><b>v0.1.13</b>토큰 수가 안 온 답 — 중간에 끊긴 건지, 오류로 멈춘 건지 알려 주기.</li>
+        <li><b>v0.1.9 ~ v0.1.10</b>중계가 다른 지역에서 답해 캐시가 빗나간 경우를 따로 판정, 진단에 지역 표시.</li>
+        <li><b>v0.1.7</b>글자 수 대신 토큰 수로.</li>
+        <li><b>v0.1.5</b>그대로였던 앞부분도 안 잡힌 경우를 따로 판정, 메모리아 장부 깊이 고치기.</li>
+        <li><b>v0.1.3 ~ v0.1.4</b>토큰 수가 없어 못 센 경우 · 옛 판 중계 알려 주기.</li>
+        <li><b>v0.1.2</b>실리 연결 그대로 쓰기.</li>
+        <li><b>v0.1.0</b>딸깍 — 중계 · Flex · 캐시 한 번에.</li>
+      </ul></div>
+    </div></details>
+  </section>
+
+  <div class="dk-outro">버그나 이상한 거 있으면 댓글로 알려 줘.<br><b>진단 탭의 「방금 턴」 칸</b>이랑 캡처를 같이 주면 훨씬 빨리 고칠 수 있어.</div>
+
+</article>
+</div>
