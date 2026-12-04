@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.17';
+const VERSION = '0.1.18';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -1176,7 +1176,7 @@ function render() {
 
 function panelHtml() {
     return `
-<div id="ddk_panel" class="ddk" data-paper="dark">
+<div id="ddk_panel" class="ddk is-open" data-paper="dark">
   <div class="ddk-head" id="ddk_head"><i class="ddk-mark"></i><span class="ddk-brand"><small>DDALKKAK</small><span>딸깍 <em class="ddk-ver">v${VERSION}</em></span></span><span class="ddk-head-state" id="ddk_head_state"></span><i class="ddk-chev"></i></div>
   <div class="ddk-body">
     <div class="ddk-tabs"><div role="button" tabindex="0" class="ddk-tab on" data-tab="home">한 번에</div><div role="button" tabindex="0" class="ddk-tab" data-tab="conn">연결 · 비용</div><div role="button" tabindex="0" class="ddk-tab" data-tab="diag">캐시 진단</div></div>
@@ -1274,7 +1274,7 @@ function bindUi() {
     $d.on('input', '.ddk-price', function () { const st = settings(); st.price[this.dataset.k] = this.value; save(); refreshBar(true); $('#ddk_savings').html(savingsHtml()); });
     $d.on('click', '#ddk_usage_on', () => { bodySet('stream_options', { include_usage: true }); S.blind = null; refreshQuick(); toastr.info('추가 본문에 stream_options 줄을 넣었어요. 다음 답부터 세어 봐요. 400 이 뜨면 그 줄만 지우면 돼요.', '딸깍', { timeOut: 9000 }); });
     $d.on('click', '#ddk_ledger_reset', () => { const st = settings(); st.ledger = null; for (const k of Object.keys(SESSION)) SESSION[k] = 0; save(); refreshQuick(); });
-    $d.on('click', '#ddk_bar [data-act="why"]', () => { const ext = document.querySelector('#extensions-settings-button .drawer-toggle'); if (ext && !$('#rm_extensions_block').is(':visible')) ext.click(); $('#ddk_panel').addClass('is-open'); const lastV = [...S.mains].reverse().find(x => x.verdict && x.chatId === ctx().chatId); if (lastV?.verdict === 'prompt') { $('.ddk-tab[data-tab="home"]').trigger('click'); oneClick(); } else $('.ddk-tab[data-tab="diag"]').trigger('click'); document.getElementById('ddk_panel')?.scrollIntoView({ block: 'start' }); });
+    $d.on('click', '#ddk_bar [data-act="why"]', () => { const ext = document.querySelector('#extensions-settings-button .drawer-toggle'); if (ext && !$('#rm_extensions_block').is(':visible')) ext.click(); if (!$('#ddk_settings .inline-drawer-content').is(':visible')) $('#ddk_settings .inline-drawer-toggle').trigger('click'); $('#ddk_panel').addClass('is-open'); const lastV = [...S.mains].reverse().find(x => x.verdict && x.chatId === ctx().chatId); if (lastV?.verdict === 'prompt') { $('.ddk-tab[data-tab="home"]').trigger('click'); oneClick(); } else $('.ddk-tab[data-tab="diag"]').trigger('click'); document.getElementById('ddk_panel')?.scrollIntoView({ block: 'start' }); });
     $d.on('click', '#ddk_bar [data-act="flexoff"], #ddk_flex_off', () => { setFlex(false); refreshQuick(); toastr.info('Flex 줄을 뺐어요.', '딸깍'); });
     $d.on('click', '#ddk_or_connect', () => connectOpenRouter());
     $d.on('click', '#ddk_bar [data-act="flex"]', () => { if (!isCustom()) return; setFlex(!flexOn()); refreshQuick(); });
@@ -1319,8 +1319,9 @@ globalThis.ddkRelocate = function () {
 
 jQuery(async () => {
     hookFetch();
-    $('#ddk_panel').remove();   // 두 번 불려도 패널이 겹쳐 붙지 않게
-    $('#extensions_settings2').append(panelHtml());
+    $('#ddk_settings, #ddk_panel').remove();   // 두 번 불려도 패널이 겹쳐 붙지 않게
+    // 다른 확장들과 같은 틀(접는 서랍)에 담는다 — 확장 목록을 따로 정리해 보여 주는 확장이 딸깍을 한 칸으로 알아보게
+    $('#extensions_settings2').append(`<div id="ddk_settings" class="extension_container"><div class="inline-drawer"><div class="inline-drawer-toggle inline-drawer-header"><b>딸깍</b><div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div></div><div class="inline-drawer-content">${panelHtml()}</div></div></div>`);
     bindUi();
     const c = ctx();
     const ev = c.eventTypes || c.event_types;
