@@ -27,6 +27,7 @@ Copyright (c) 2026 tincansimagine. All rights reserved.
 - 새로 연결하려면 중계 주소 · 암호 · 모델을 넣고 「이 중계로 연결」. 연결 종류를 Custom(OpenAI 호환)으로 바꾸고 접속까지 누릅니다.
 - 중계가 없으면 「암호 만들기」로 RELAY_KEY 를 만들고, Vercel · Cloudflare · Supabase 단추로 만듭니다.
 - Flex 스위치, 추론 강도, 입력창 위 한 줄 바 켜고 끄기.
+- **화면**: 테마 따라 / 밝게 / 어둡게.
 - **값 보기**: 쓰는 모델의 100만 토큰당 값을 적어 두면 한 줄 바에 방금 턴 값과 다음 턴 어림이 나옵니다. Gemini 4 Carbon 값만 넣어 두었고, 다른 모델은 적어야 합니다.
 
 ### 캐시 진단

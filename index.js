@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.18';
+const VERSION = '0.1.19';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -838,6 +838,8 @@ let renderTimer = null;
 function queueRender() { clearTimeout(renderTimer); renderTimer = setTimeout(() => { render(); refreshQuick(); }, 150); }
 
 function paper() {
+    const pick = settings().paper;
+    if (pick === 'light' || pick === 'dark') return pick;
     try {
         const raw = getComputedStyle(document.body).getPropertyValue('--SmartThemeBlurTintColor') || getComputedStyle(document.body).backgroundColor;
         const m = /(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)[,\s]+(\d+(?:\.\d+)?)/.exec(raw);
@@ -1054,6 +1056,7 @@ function refreshQuick() {
     if (!$('#ddk_model').val()) $('#ddk_model').val(st.model || (custom ? o.custom_model || '' : ''));
     $('#ddk_undo').toggleClass('ddk-hide', !st.undo);
     $('#ddk_auto').toggleClass('on', !!st.auto);
+    $('#ddk_paper [role="button"]').each((_, el) => $(el).toggleClass('on', el.dataset.v === (st.paper || 'auto')));
     $('#ddk_auto_note').text(autoNote());
     refreshConn();
     // 상태 칸
@@ -1233,6 +1236,9 @@ function panelHtml() {
       <div class="ddk-btns" style="margin:0 0 8px !important"><div role="button" tabindex="0" class="ddk-btn rose ddk-hide" id="ddk_flex_off">남아 있는 Flex 줄 빼기</div></div>
       <div class="ddk-toggle" id="ddk_flex_card"><div><strong>Flex</strong><small id="ddk_flex_note"></small></div><div role="button" tabindex="0" class="ddk-switch" id="ddk_flex" aria-label="Flex"></div></div>
       <div class="ddk-toggle" style="margin-top:8px !important"><div><strong>입력창 위 한 줄 바</strong><small>Flex · 추론 강도를 바로 바꾸고, 방금 턴의 토큰과 지난 시간을 보여 줘요.</small></div><div role="button" tabindex="0" class="ddk-switch" id="ddk_bar_on" role="switch" aria-label="한 줄 바"></div></div>
+      <div class="ddk-h">화면</div>
+      <div class="ddk-seg ddk-seg3" id="ddk_paper"><div role="button" tabindex="0" data-v="auto">테마 따라</div><div role="button" tabindex="0" data-v="light">밝게</div><div role="button" tabindex="0" data-v="dark">어둡게</div></div>
+      <p class="ddk-lead" style="margin:6px 0 0 !important">「테마 따라」는 실리태번 테마가 밝으면 밝게, 어두우면 어둡게 그려요.</p>
       <div class="ddk-h">값 <small>달러 · 100만 토큰당</small></div>
       <p class="ddk-lead" id="ddk_price_note" style="margin-top:0 !important"></p>
       <div class="ddk-field"><span>입력</span><input id="ddk_price_in" class="ddk-in ddk-price" data-k="in" inputmode="decimal" autocomplete="off"></div>
@@ -1269,6 +1275,7 @@ function bindUi() {
     $d.on('click', '#ddk_preset [role="button"]', function () { settings().preset = this.dataset.v; save(); refreshQuick(); if ($('#ddk_plan').children().length) $('#ddk_plan .ddk-fix').each((_, el) => { const f = collectPlan().find(x => x.id === el.dataset.fix); if (f) { const on = preChecked(f); $(el).toggleClass('on', on).attr('aria-checked', String(on)); } }); });
     $d.on('click', '#ddk_keygen', async () => { const a = new Uint8Array(18); crypto.getRandomValues(a); const key = btoa(String.fromCharCode(...a)).replace(/[+/=]/g, c => ({ '+': 'x', '/': 'k', '=': '' }[c])); $('#ddk_key').attr('type', 'text').val(key); let ok = false; try { await navigator.clipboard.writeText(key); ok = true; } catch { /* 복사가 막힌 브라우저 */ } $('#ddk_relay_out').html(`<b class="ddk-ok">암호를 만들었어요.</b> ${ok ? '복사도 해 뒀어요.' : '암호 칸의 글자를 복사해 주세요.'} 배포 화면의 <b>RELAY_KEY</b> 칸에 붙여 넣고, 배포가 끝나면 주소를 넣고 「이 중계로 연결」을 눌러요.`); });
     $d.on('click', '#ddk_auto', () => { const st = settings(); st.auto = !st.auto; AUTO.last = null; save(); refreshQuick(); toastr.info(st.auto ? '자동 정리를 켰어요. 다음에 보낼 때부터 바뀌는 줄을 뒤로 빼요.' : '자동 정리를 껐어요. 원래 프롬프트 그대로 나가요.', '딸깍'); });
+    $d.on('click', '#ddk_paper [role="button"]', function () { settings().paper = this.dataset.v; save(); refreshQuick(); refreshBar(true); });
     $d.on('click', '#ddk_bar_on', () => { const st = settings(); st.bar = st.bar === false; save(); refreshQuick(); });
     $d.on('click', '#ddk_role_user', () => { const st = settings(); st.relocRole = relocAsUser() ? 'system' : 'user'; save(); refreshQuick(); });
     $d.on('input', '.ddk-price', function () { const st = settings(); st.price[this.dataset.k] = this.value; save(); refreshBar(true); $('#ddk_savings').html(savingsHtml()); });
