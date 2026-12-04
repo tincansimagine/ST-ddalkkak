@@ -44,7 +44,7 @@ const GROUP_NAMES = {
     scenario: '시나리오', personaDescription: '페르소나', dialogueExamples: '예시 대화', chatHistory: '대화 기록',
     newMainChat: '새 대화 표시', newExampleChat: '예시 대화 표시', groupNudge: '그룹 넛지', continueNudge: '이어쓰기 넛지',
     summary: '요약(Summarize)', authorsNote: '작가 노트', vectorsMemory: '벡터 저장소', vectorsDataBank: '데이터 뱅크',
-    smartContext: 'Smart Context', impersonate: '대필 지시', quietPrompt: '조용한 생성 지시', bias: '바이어스',
+    smartContext: 'Smart Context', ddkAuto: '딸깍이 뒤로 뺀 바뀌는 줄', impersonate: '대필 지시', quietPrompt: '조용한 생성 지시', bias: '바이어스',
 };
 const EXT_NAMES = [
     [/^2_floating_prompt$/, '작가 노트'], [/^1_memory$/, '요약(Summarize)'], [/^3_vectors$/, '벡터 저장소'], [/^4_vectors_data_bank$/, '데이터 뱅크'],
@@ -136,6 +136,59 @@ function junkIn(messages, tags) {
 }
 function stripJunk(chat, tags) {
     for (const i of junkTargets(chat, tags)) { const t = chat[i].content.replace(JUNK_RE, '').replace(/\n{3,}/g, '\n\n').trim(); if (t) chat[i].content = t; }
+}
+
+/* ============================================================
+ * 자동 정리 — 보낼 때만, 대화 기록보다 앞에 있는 글 가운데 "부를 때마다 바뀌는 줄"을 대화 기록 뒤로 뺀다.
+ *   프리셋 · 카드 · 로어북 원본은 건드리지 않는다. 스위치를 끄면 원래 프롬프트가 그대로 나간다.
+ *   바뀌는 줄은 미리 알 수 없어서 배운다: 같은 항목을 지난번 조립과 견줘, 두 번 다 있던 줄만 "안 바뀌는 줄"로 남긴다.
+ *   한 번 바뀐 줄은 그 대화에서 계속 뒤로 보낸다 (우연히 같은 값이 나와도 앞이 흔들리지 않게).
+ * ============================================================ */
+const AUTO = { chatId: null, seen: new Map(), last: null };
+const linesOf = (text) => String(text).split('\n');
+function autoTidy(chat, tags) {
+    const st = { t: Date.now(), moved: [], why: '' };
+    AUTO.last = st;
+    if (ctx().chatId !== AUTO.chatId) { AUTO.chatId = ctx().chatId; AUTO.seen = new Map(); }
+    if (tags.every(t => t.group === '?')) { st.why = '프롬프트 항목을 가려내지 못해서 정리하지 않았어요. 「Squash system messages」가 켜져 있으면 꺼 주세요.'; return tags; }
+    const firstHist = tags.findIndex(t => t.group === 'chatHistory');
+    if (firstHist < 0) { st.why = '대화 기록이 아직 없어요.'; return tags; }
+    const count = new Map(), tail = [], drop = new Set();
+    for (let i = 0; i < firstHist; i++) {
+        const m = chat[i], t = tags[i];
+        if (!m || typeof m.content !== 'string' || !m.content || t.group === '?' || t.group === 'ddkAuto') continue;
+        const base = t.ext ? `ext:${t.ext.join('+')}` : `${t.group}/${t.id || ''}`;
+        const n = count.get(base) || 0; count.set(base, n + 1);
+        const key = `${base}#${n}`;
+        const cur = linesOf(m.content), curSet = new Set(cur);
+        const rec = AUTO.seen.get(key);
+        if (!rec) { AUTO.seen.set(key, { text: m.content, set: curSet, stable: null }); continue; }
+        if (rec.text !== m.content || rec.stable) {
+            const from = rec.stable || rec.set;
+            rec.stable = new Set([...from].filter(l => curSet.has(l)));
+        }
+        rec.text = m.content; rec.set = curSet;
+        if (!rec.stable) continue;
+        const keep = [], hot = [];
+        for (const l of cur) (rec.stable.has(l) || !l.trim() ? keep : hot).push(l);
+        if (!hot.length) continue;
+        const kept = keep.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+        const role = relocAsUser() || /^(makersuite|vertexai)$/.test(String(oai().chat_completion_source || '')) ? 'user' : m.role;
+        tail.push({ msg: { ...m, role, content: hot.join('\n').trim() }, tag: { group: 'ddkAuto', id: t.ext ? t.ext.join('+') : (t.id || t.group), from: tagLabel(t) } });
+        st.moved.push({ label: tagLabel(t), lines: hot.length, chars: hot.join('\n').length, whole: !kept });
+        if (kept) m.content = kept; else drop.add(i);
+    }
+    if (!tail.length) return tags;
+    // 꽂을 자리: 대화 기록의 맨 끝 바로 뒤. 맨 끝이 이어 쓰는 중인 캐릭터 답이면 그 앞
+    let at = tags.length - 1; while (at >= 0 && tags[at].group !== 'chatHistory') at--;
+    at = chat[at]?.role === 'assistant' && at === chat.length - 1 ? at : at + 1;
+    const outC = [], outT = [];
+    for (let i = 0; i <= chat.length; i++) {
+        if (i === at) for (const x of tail) { outC.push(x.msg); outT.push(x.tag); }
+        if (i < chat.length && !drop.has(i)) { outC.push(chat[i]); outT.push(tags[i]); }
+    }
+    chat.splice(0, chat.length, ...outC);
+    return outT;
 }
 
 function noteRequest(body, stack) {
@@ -304,7 +357,7 @@ function around(a, b) {
     const clean = (s) => s.replace(/\u0001/g, ': ');
     return { at: i, pre: clean(a.slice(from, i)), was: clean(a.slice(i, i + 70)), now: clean(b.slice(i, i + 70)) };
 }
-const tagLabel = (t) => (t?.inj || t?.ext ? (t.inj || t.ext).map(extName).join(' + ') : groupName(t?.group, t?.id));
+const tagLabel = (t) => t?.group === 'ddkAuto' ? `딸깍이 뒤로 뺀 줄(${t.from || '?'})` : (t?.inj || t?.ext ? (t.inj || t.ext).map(extName).join(' + ') : groupName(t?.group, t?.id));
 function blockLabel(b) { return tagLabel(b.tag); }
 
 function compare(A, B) {
@@ -497,7 +550,8 @@ function collectPlan() {
     if (isCustom() && flexOn() && flexRefused()) plan.push({ id: 'flexoff', kind: 'flexoff', safe: true, taste: 'none', title: 'Flex 줄 빼기', problem: `지금 모델(${modelNow()})은 Flex 를 받지 않아요. 구글이 거절해서 정가로 나가거나 400 으로 튕겨요.`, effect: '값은 그대로(정가)고, 오류가 안 나요.' });
     if (isCustom() && !flexOn() && !flexRefused()) plan.push({ id: 'flex', kind: 'flex', safe: true, taste: 'none', title: 'Flex 켜기', problem: '지금은 정가 티어로 나가요.', effect: '반값이에요. 답은 같고, 붐빌 때 늦어지거나 429 가 날 수 있어요. 모델이 Flex 를 안 받으면 첫 요청이 400 으로 실패하는데, 그러면 딸깍이 Flex 를 도로 꺼요.' });
     if (effortNow() !== 'low') plan.push({ id: 'effort', kind: 'effort', safe: true, taste: 'some', title: '추론 강도를 low 로', problem: `지금은 「${(EFFORTS.find(x => x[0] === effortNow()) || [, effortNow()])[1]}」이에요. 생각한 양도 출력 값으로 매겨져요.`, effect: '생각을 덜 해서 싸고 빨라요. 복잡한 장면에서는 답이 얕아질 수 있어요.' });
-    return plan.concat(collectFixes());
+    const fixes = collectFixes();
+    return plan.concat(settings().auto ? fixes.filter(f => !['move', 'extract'].includes(f.kind)) : fixes);
 }
 
 const PRESETS = { keep: ['맛 보존', 'Flex 와, 맛이 그대로인 것만 골라 둬요. 추론 강도는 안 건드려요.'], balance: ['균형', 'Flex · 추론 low 와, 맛이 그대로이거나 조금만 달라지는 안전한 것을 골라 둬요.'], max: ['최대 절약', '프리셋 뼈대 항목 옮기기만 빼고 다 골라 둬요. 맛이 달라질 수 있어요.'] };
@@ -975,6 +1029,16 @@ function refreshBar(force = false) {
     bar.classList.toggle('ddk-hide', !html);
 }
 
+function autoNote() {
+    const base = '보낼 때만, 부를 때마다 바뀌는 줄을 대화 기록 뒤로 빼서 캐시가 맞게 해요. 프리셋 · 카드 원본은 안 건드리고, 끄면 원래대로 나가요.';
+    if (!settings().auto) return base;
+    const a = AUTO.last;
+    if (!a) return '켜져 있어요. 다음에 보낼 때부터 정리해요. 처음 한두 번은 무엇이 바뀌는지 배우는 중이라 캐시가 안 맞을 수 있어요.';
+    if (a.why) return a.why;
+    if (!a.moved.length) return '켜져 있어요. 방금 보낸 것에는 뒤로 뺄 바뀌는 줄이 없었어요.';
+    const by = new Map(); for (const m of a.moved) by.set(m.label, (by.get(m.label) || 0) + m.lines);
+    return `방금 ${[...by].map(([l, n]) => `${l} ${n}줄`).join(' · ')}(${tok(a.moved.reduce((x, m) => x + m.chars, 0))})을 대화 기록 뒤로 빼서 보냈어요.`;
+}
 function refreshQuick() {
     const c = ctx(), o = oai();
     const custom = isCustom(), cc = c.mainApi === 'openai';
@@ -989,6 +1053,8 @@ function refreshQuick() {
     if (!$('#ddk_url').val()) $('#ddk_url').val(st.relayUrl || (custom ? String(o.custom_url || '').replace(/\/v1\/?$/, '') : ''));
     if (!$('#ddk_model').val()) $('#ddk_model').val(st.model || (custom ? o.custom_model || '' : ''));
     $('#ddk_undo').toggleClass('ddk-hide', !st.undo);
+    $('#ddk_auto').toggleClass('on', !!st.auto);
+    $('#ddk_auto_note').text(autoNote());
     refreshConn();
     // 상태 칸
     const online = c.onlineStatus && c.onlineStatus !== 'no_connection';
@@ -1117,6 +1183,7 @@ function panelHtml() {
 
     <div class="ddk-pane on" data-pane="home">
       <div class="ddk-stats" id="ddk_stats"></div>
+      <div class="ddk-toggle" style="margin:0 0 12px !important"><div><strong>자동 정리</strong><small id="ddk_auto_note"></small></div><div role="button" tabindex="0" class="ddk-switch" id="ddk_auto" aria-label="자동 정리"></div></div>
       <div class="ddk-seg ddk-seg3" id="ddk_preset">${Object.entries(PRESETS).map(([v, [n]]) => `<div role="button" tabindex="0" data-v="${v}">${n}</div>`).join('')}</div>
       <p class="ddk-lead" id="ddk_preset_note" style="margin:6px 0 10px !important"></p>
       <div role="button" tabindex="0" class="ddk-btn primary" id="ddk_all">한 번에 맞추기</div>
@@ -1201,6 +1268,7 @@ function bindUi() {
     $d.on('input change', '#custom_model_id, #model_custom_select', () => setTimeout(refreshQuick, 200));
     $d.on('click', '#ddk_preset [role="button"]', function () { settings().preset = this.dataset.v; save(); refreshQuick(); if ($('#ddk_plan').children().length) $('#ddk_plan .ddk-fix').each((_, el) => { const f = collectPlan().find(x => x.id === el.dataset.fix); if (f) { const on = preChecked(f); $(el).toggleClass('on', on).attr('aria-checked', String(on)); } }); });
     $d.on('click', '#ddk_keygen', async () => { const a = new Uint8Array(18); crypto.getRandomValues(a); const key = btoa(String.fromCharCode(...a)).replace(/[+/=]/g, c => ({ '+': 'x', '/': 'k', '=': '' }[c])); $('#ddk_key').attr('type', 'text').val(key); let ok = false; try { await navigator.clipboard.writeText(key); ok = true; } catch { /* 복사가 막힌 브라우저 */ } $('#ddk_relay_out').html(`<b class="ddk-ok">암호를 만들었어요.</b> ${ok ? '복사도 해 뒀어요.' : '암호 칸의 글자를 복사해 주세요.'} 배포 화면의 <b>RELAY_KEY</b> 칸에 붙여 넣고, 배포가 끝나면 주소를 넣고 「이 중계로 연결」을 눌러요.`); });
+    $d.on('click', '#ddk_auto', () => { const st = settings(); st.auto = !st.auto; AUTO.last = null; save(); refreshQuick(); toastr.info(st.auto ? '자동 정리를 켰어요. 다음에 보낼 때부터 바뀌는 줄을 뒤로 빼요.' : '자동 정리를 껐어요. 원래 프롬프트 그대로 나가요.', '딸깍'); });
     $d.on('click', '#ddk_bar_on', () => { const st = settings(); st.bar = st.bar === false; save(); refreshQuick(); });
     $d.on('click', '#ddk_role_user', () => { const st = settings(); st.relocRole = relocAsUser() ? 'system' : 'user'; save(); refreshQuick(); });
     $d.on('input', '.ddk-price', function () { const st = settings(); st.price[this.dataset.k] = this.value; save(); refreshBar(true); $('#ddk_savings').html(savingsHtml()); });
@@ -1259,7 +1327,8 @@ jQuery(async () => {
     c.eventSource.on(ev.CHAT_COMPLETION_PROMPT_READY, (data) => {
         try {
             if (!Array.isArray(data?.chat)) return;
-            const tags = tagChat(data.chat);
+            let tags = tagChat(data.chat);
+            if (settings().auto) { try { tags = autoTidy(data.chat, tags); } catch (e) { console.warn('[딸깍] 자동 정리 실패 — 이번 요청은 원래대로 보내요', e); } }
             if (settings().diet) stripJunk(data.chat, tags);
             if (data.dryRun) { if (S.dryWant) S.dry.push(snapshot(data.chat, tags)); return; }
             const st = S.started && Date.now() - S.started.t < 120000 ? S.started : null;

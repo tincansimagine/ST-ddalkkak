@@ -1,4 +1,4 @@
-<b><span style="background-color: rgb(255, 215, 0);"><span style="font-size: 15px;">메모리아 쓰는 깡들은 같이 쓰면 캐시가 훨씬 잘 맞아 (아래 04)</span></span></b><br><br><b>+) 지금 v0.1.15. 캐시가 "왜 안 맞았는지"를 턴마다 가려 주는 데까지 왔어. 아직 0.1이라 이상한 거 있으면 댓글로 알려 줘</b><div><br></div><div>공들여 만든 자료라<span style="font-size: 0.875rem;">&nbsp;외부 소개까지는 괜찮은데 소개 이상은 x 자세한 건 라이선스 파일 참고해주라</span></div><div><p><br></p>
+<b><span style="background-color: rgb(255, 215, 0);"><span style="font-size: 15px;">메모리아 쓰는 깡들은 같이 쓰면 캐시가 훨씬 잘 맞아 (아래 04)</span></span></b><br><br><b>+) 지금 v0.1.16. 캐시가 "왜 안 맞았는지"를 턴마다 가려 주는 데까지 왔어. 아직 0.1이라 이상한 거 있으면 댓글로 알려 줘</b><div><br></div><div>공들여 만든 자료라<span style="font-size: 0.875rem;">&nbsp;외부 소개까지는 괜찮은데 소개 이상은 x 자세한 건 라이선스 파일 참고해주라</span></div><div><p><br></p>
 
 <style>
 .dk, .dk * { box-sizing: border-box !important; }
@@ -242,7 +242,7 @@
 <article class="dk">
 
   <header class="dk-hero">
-    <div class="dk-badges"><span class="dk-pill is-key">실리태번 확장</span><span class="dk-pill">v0.1.15</span><span class="dk-pill">Chat Completion 전용</span></div>
+    <div class="dk-badges"><span class="dk-pill is-key">실리태번 확장</span><span class="dk-pill">v0.1.16</span><span class="dk-pill">Chat Completion 전용</span></div>
     <h1 class="dk-title">딸깍<span>중계 · Flex · 캐시 한 번에</span></h1>
     <p class="dk-lede">API 값 아끼는 데 필요한 걸 <b>한 화면에</b> 모았어. 중계 연결, 반값 티어(Flex), 추론 강도, 그리고 <b>프롬프트 캐시가 왜 깨지는지</b> 턴마다 짚어 주는 진단까지.</p>
     <ul class="dk-facts">
@@ -261,7 +261,7 @@
     <div class="dk-head"><span class="dk-no">01</span><h2>패널 한눈에</h2></div>
     <p class="dk-lead">확장 탭에서 딸깍을 열면 이렇게 생겼어. 번호 칸을 누르면 설명이 펼쳐져.</p>
     <div class="dk-shot">
-      <div class="dk-shot-bar">🖱️ 딸깍 <small>v0.1.15</small><span class="dk-chev">▾</span></div>
+      <div class="dk-shot-bar">🖱️ 딸깍 <small>v0.1.16</small><span class="dk-chev">▾</span></div>
       <div class="dk-shot-in">
         <div class="dk-row"><i class="dk-n">1</i><div class="dk-stats"><span><b>중계</b>지금 연결</span><span><b class="is-ok">켬</b>Flex</span><span><b>low</b>추론 강도</span><span><b class="is-ok">92%</b>캐시 적중</span></div></div>
         <div class="dk-row"><i class="dk-n">2</i><div class="dk-seg"><span>맛 보존</span><span class="on">균형</span><span>최대 절약</span></div></div>
@@ -304,6 +304,7 @@
   <section class="dk-sec">
     <div class="dk-head"><span class="dk-no">02</span><h2>할 줄 아는 것</h2></div>
     <div class="dk-cards">
+      <div class="dk-card"><div class="dk-card-h"><i>🧹</i><b>자동 정리</b><small>스위치 하나</small></div><p>켜면 보낼 때만, 부를 때마다 바뀌는 줄(랜덤 · 시각 매크로, 켜졌다 꺼지는 로어북, 확장이 넣는 글)을 대화 기록 뒤로 빼서 캐시가 맞게 해. 프리셋 · 카드 원본은 안 건드려.</p><div class="dk-slip"><div><span class="dk-k is-key">끄면</span>원래 프롬프트 그대로 나가</div></div></div>
       <div class="dk-card"><div class="dk-card-h"><i>🔌</i><b>연결 그대로 읽기</b><small>연결</small></div><p>API 탭에서 이미 연결해 뒀으면 그 연결을 읽어서 보여 줘. 다시 입력할 거 없어. 새로 붙이려면 중계 주소 · 암호 · 모델만 넣고 「이 중계로 연결」.</p><div class="dk-slip"><div><span class="dk-k">자동</span>Custom(OpenAI 호환)으로 바꾸고 접속까지</div></div></div>
       <div class="dk-card"><div class="dk-card-h"><i>🛰️</i><b>중계 만들기</b><small>없으면</small></div><p>중계가 없으면 「암호 만들기」로 RELAY_KEY 를 만들고 Vercel · Cloudflare · Supabase 단추로 바로 세워. 키를 여러 개(API_1 · API_2 …) 넣으면 429 날 때 알아서 돌려 써.</p></div>
       <div class="dk-card"><div class="dk-card-h"><i>🌐</i><b>오픈라우터 한 번에</b><small>키만</small></div><p>키만 넣으면 주소 · 모델 · Flex · 추론 low · 프롬프트 후처리까지 맞추고 접속해. 한 번 보낸 뒤 오픈라우터 활동 기록에서 Flex 로 나갔는지 확인하는 링크도 줘.</p></div>
@@ -463,6 +464,7 @@
     <div class="dk-head"><span class="dk-no">11</span><h2>최근에 바뀐 것</h2></div>
     <details class="dk-log" open=""><summary><span class="dk-pill is-key">v0.1</span>처음 나온 뒤로</summary><div>
       <div class="dk-log-in"><ul class="dk-list">
+        <li><b>v0.1.16</b>자동 정리 스위치 — 보낼 때만 바뀌는 줄을 대화 기록 뒤로.</li>
         <li><b>v0.1.15</b>방금 턴에 지난 답 뒤 몇 초 만에 보냈는지 표시.</li>
         <li><b>v0.1.13</b>토큰 수가 안 온 답 — 중간에 끊긴 건지, 오류로 멈춘 건지 알려 주기.</li>
         <li><b>v0.1.9 ~ v0.1.10</b>중계가 다른 지역에서 답해 캐시가 빗나간 경우를 따로 판정, 진단에 지역 표시.</li>
