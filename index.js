@@ -3,7 +3,7 @@
 import { promptManager } from '../../../openai.js';
 import { writeSecret, SECRET_KEYS } from '../../../secrets.js';
 
-const VERSION = '0.1.15';
+const VERSION = '0.1.17';
 { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL(`style.css?v=${VERSION}`, import.meta.url).href; document.head.appendChild(l); }
 
 const KEY = 'ddalkkak';
@@ -1319,6 +1319,7 @@ globalThis.ddkRelocate = function () {
 
 jQuery(async () => {
     hookFetch();
+    $('#ddk_panel').remove();   // 두 번 불려도 패널이 겹쳐 붙지 않게
     $('#extensions_settings2').append(panelHtml());
     bindUi();
     const c = ctx();
