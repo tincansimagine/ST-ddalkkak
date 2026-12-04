@@ -3,13 +3,13 @@
 <style>
 .dk, .dk * { box-sizing: border-box !important; }
 .dk {
-  --ink: #3f4148 !important; --dim: #686b75 !important; --faint: #aeb1b9 !important;
-  --paper: #f4f6f8 !important; --card: #ffffff !important; --tint: #eef1f4 !important;
-  --line: #e1e5ea !important; --line2: #cfd5dc !important;
-  --key: #4f8fd6 !important; --key-ink: #2c5f99 !important; --key-soft: #e6f0fb !important;
-  --ok: #24765a !important; --ok-soft: #e5f3ec !important; --ok-dot: #4fae86 !important;
-  --warn: #8d560a !important; --warn-soft: #fcf1dd !important;
-  --bad: #a83a3a !important; --bad-soft: #fbe7e7 !important;
+  --ink: #17171a !important; --dim: #55565c !important; --faint: #9a9ba1 !important;
+  --paper: #fbfaf5 !important; --card: #ffffff !important; --tint: #f1efe6 !important;
+  --line: #17171a !important; --line2: #17171a !important;
+  --key: #ffcf1f !important; --key-ink: #17171a !important; --key-soft: #fff3c2 !important;
+  --ok: #0f7a4f !important; --ok-soft: #dcf5e8 !important; --ok-dot: #1fae6f !important;
+  --warn: #8a4b00 !important; --warn-soft: #ffe8c7 !important;
+  --bad: #c2261f !important; --bad-soft: #ffe1de !important;
   max-width: 720px !important; width: 100% !important; margin: 0 auto !important; padding: 30px 16px 36px !important;
   background: var(--paper) !important; color: var(--ink) !important;
   font-family: 'Pretendard', 'SUIT', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
@@ -139,6 +139,7 @@
 .dk .dk-find-h input { margin: 0 !important; }
 .dk .dk-find-b { display: grid !important; gap: 6px !important; padding: 12px 14px !important; font-size: 14px !important; line-height: 1.7 !important; }
 .dk .dk-find-b > div { display: grid !important; grid-template-columns: 64px minmax(0, 1fr) !important; gap: 8px !important; }
+.dk .dk-find-b > div > p { min-width: 0 !important; }
 .dk .dk-find-b > div > span { color: var(--dim) !important; font-size: 12px !important; font-weight: 800 !important; line-height: 1.9 !important; }
 
 .dk .dk-list li { position: relative !important; padding: 9px 0 9px 16px !important; border-top: 1px solid var(--line) !important; font-size: 14.5px !important; line-height: 1.7 !important; }
@@ -189,6 +190,53 @@
   .dk .dk-flow i { grid-row: auto !important; margin-bottom: 8px !important; }
   .dk .dk-faq-a { padding-left: 50px !important; }
 }
+/* ── 딸깍 모양: 각지고, 굵은 선, 눌리는 단추 ── */
+.dk { font-size: 15px !important; }
+.dk .dk-hero { margin: -30px -16px 28px !important; padding: 28px 16px 24px !important; background: var(--ink) !important; color: #fff !important; border-bottom: 0 !important; }
+.dk .dk-hero .dk-title span { color: var(--key) !important; }
+.dk .dk-hero .dk-lede b { color: var(--key) !important; }
+.dk .dk-hero .dk-pill { background: transparent !important; border: 1px solid #fff !important; color: #fff !important; border-radius: 0 !important; }
+.dk .dk-hero .dk-pill.is-key { background: var(--key) !important; border-color: var(--key) !important; color: var(--ink) !important; }
+.dk .dk-hero .dk-facts li { background: transparent !important; border: 1px dashed #77787e !important; color: #fff !important; border-radius: 0 !important; }
+.dk .dk-hero .dk-notice { background: #26262b !important; border: 0 !important; border-left: 4px solid var(--key) !important; border-radius: 0 !important; color: #e9e9ec !important; }
+.dk .dk-hero .dk-notice b { color: var(--key) !important; }
+.dk .dk-title { font-size: 34px !important; }
+.dk .dk-no { border-radius: 0 !important; background: var(--key) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; box-shadow: 3px 3px 0 var(--ink) !important; }
+.dk .dk-head h2 { font-size: 21px !important; }
+.dk h3 { display: inline-block !important; padding: 0 6px !important; background: linear-gradient(transparent 55%, var(--key) 55%) !important; }
+.dk .dk-shot, .dk .dk-key, .dk .dk-card, .dk .dk-find, .dk .dk-steps li, .dk .dk-tri > div, .dk .dk-faq, .dk .dk-log, .dk .dk-verdicts > div, .dk .dk-outro, .dk .dk-bar { border-radius: 0 !important; border: 2px solid var(--ink) !important; box-shadow: 4px 4px 0 var(--ink) !important; }
+.dk .dk-keys, .dk .dk-cards, .dk .dk-steps, .dk .dk-verdicts { gap: 12px !important; }
+.dk .dk-faq + .dk-faq, .dk .dk-find + .dk-find { margin-top: 12px !important; }
+.dk .dk-shot-bar { border-radius: 0 !important; background: var(--key) !important; border-bottom: 2px solid var(--ink) !important; }
+.dk .dk-key[open] > summary, .dk .dk-find-h { border-bottom: 2px solid var(--ink) !important; }
+.dk .dk-card-h small, .dk .dk-k, .dk .dk-pill, .dk .dk-chip, .dk .dk-dl dt, .dk .dk-bar span, .dk .dk-facts li, .dk .dk-verdicts > div > b { border-radius: 0 !important; }
+.dk .dk-n, .dk .dk-steps .dk-big { border-radius: 0 !important; background: var(--ink) !important; color: var(--key) !important; }
+.dk .dk-slip { border-left: 4px solid var(--key) !important; background: var(--tint) !important; }
+.dk .dk-list li { border-top: 1px dashed #c9c7bd !important; }
+.dk .dk-list li::before { border-radius: 0 !important; width: 7px !important; height: 7px !important; background: var(--ink) !important; transform: rotate(45deg) !important; }
+.dk .dk-tip { background: var(--key-soft) !important; border: 2px solid var(--ink) !important; border-radius: 0 !important; }
+.dk .dk-warn { border-radius: 0 !important; }
+.dk .dk-tip > b:first-child { background: var(--ink) !important; color: var(--key) !important; border-radius: 0 !important; }
+.dk .dk-tri > div.on { background: var(--key) !important; box-shadow: 4px 4px 0 var(--ink) !important; }
+.dk .dk-tri > div.on p { color: var(--ink) !important; }
+.dk .dk-faq > summary::before { border-radius: 0 !important; background: var(--key) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; }
+.dk .dk-faq > summary::after, .dk .dk-key > summary::after, .dk .dk-log > summary::after { color: var(--ink) !important; font-weight: 800 !important; }
+.dk .dk-addr { border-radius: 0 !important; border-left: 6px solid var(--key) !important; }
+.dk .dk-stats { border: 2px solid var(--ink) !important; }
+.dk .dk-stats b { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; }
+.dk .dk-seg { border-radius: 0 !important; background: var(--tint) !important; border: 2px solid var(--ink) !important; padding: 0 !important; gap: 0 !important; }
+.dk .dk-seg span { border-radius: 0 !important; }
+.dk .dk-seg span.on { background: var(--key) !important; box-shadow: none !important; }
+.dk .dk-btn { border: 2px solid var(--ink) !important; box-shadow: 3px 3px 0 var(--ink) !important; background: var(--key) !important; color: var(--ink) !important; }
+.dk .dk-btn.is-ghost { background: var(--card) !important; }
+.dk .dk-tabs { border-bottom: 2px solid var(--ink) !important; }
+.dk .dk-tabs span.on { border-bottom: 4px solid var(--key) !important; }
+.dk .dk-flow i { border-radius: 0 !important; border: 2px solid var(--ink) !important; }
+.dk .dk-flow li.is-key i { background: var(--key) !important; }
+.dk .dk-flow li::before { background: var(--ink) !important; }
+.dk .dk-find-b > div { grid-template-columns: 84px minmax(0, 1fr) !important; }
+.dk code { white-space: normal !important; }
+@media (min-width: 600px) { .dk .dk-hero { margin: -36px -28px 30px !important; padding: 34px 28px 28px !important; } .dk .dk-title { font-size: 38px !important; } }
 </style>
 
 <article class="dk">
@@ -289,9 +337,9 @@
     <div class="dk-find">
       <div class="dk-find-h"><b>지난 답과 견주기</b><span class="dk-k is-bad">깨짐</span><span class="dk-k">캐시 31%</span></div>
       <div class="dk-find-b">
-        <div><span>처음 달라진 곳</span><b>작가 노트 (깊이 4)</b></div>
-        <div><span>그 앞</span>그대로 — 메인 프롬프트 · 캐릭터 설명 · 대화 기록 앞부분</div>
-        <div><span>더 낸 값</span>$0.012</div>
+        <div><span>처음 달라진 곳</span><p><b>작가 노트 (깊이 4)</b></p></div>
+        <div><span>그 앞</span><p>그대로 — 메인 프롬프트 · 캐릭터 설명 · 대화 기록 앞부분</p></div>
+        <div><span>더 낸 값</span><p>$0.012</p></div>
       </div>
     </div>
     <ul class="dk-list dk-gap">
@@ -310,8 +358,8 @@
     <div class="dk-find">
       <div class="dk-find-h"><input type="checkbox" checked="" disabled=""><b>바뀌는 줄만 떼기</b><span class="dk-k is-ok">맛 그대로</span></div>
       <div class="dk-find-b">
-        <div><span>문제</span>메인 프롬프트 가운데 <code>{{random}}</code> 줄 하나 때문에 그 뒤가 전부 정가로 나가요.</div>
-        <div><span>바꾸면</span>그 줄만 「딸깍 · 바뀌는 줄」 항목으로 옮기고 나머지는 제자리에 둬요.</div>
+        <div><span>문제</span><p>메인 프롬프트 가운데 <code>{{random}}</code> 줄 하나 때문에 그 뒤가 전부 정가로 나가요.</p></div>
+        <div><span>바꾸면</span><p>그 줄만 「딸깍 · 바뀌는 줄」 항목으로 옮기고 나머지는 제자리에 둬요.</p></div>
       </div>
     </div>
     <ul class="dk-list dk-gap">
